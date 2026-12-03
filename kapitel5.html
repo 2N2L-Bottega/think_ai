@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+
+<html lang="de">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Wie KI denkt 05</title>
+<link rel="alternate" hreflang="de" href="kapitel5.html"><link rel="alternate" hreflang="en" href="en/kapitel5.html"><link rel="alternate" hreflang="it" href="it/kapitel5.html"><link rel="alternate" hreflang="pt" href="pt/kapitel5.html">
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800&amp;display=swap" rel="stylesheet"/>
+<style>
+/* VOICE everyday learning, 2N2L studio: sachlich, klar, ein Gedanke pro Kapitel
+   IDEA der Satz auf einem Smartphone, Aufmerksamkeit als Bögen, das Handy wandert in den Sarg
+   PICTURE Wortwolken im Bogen, Partikelströme zum gewählten Wort
+   COLOUR Weiß, Schwarz, Gelb FFC617 als Balken und Ergebnis, Cyan 00BFF5 für positive Gewichte
+   TYPE Avenir Next (Fallback Nunito Sans), Versaltitel; Anton für die Kapitelfolie
+   LAYOUT Titel quer oben, Bild volle Breite, Regler darunter; Telefon: Titel, Bild, Regler */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0d0d);--ink:light-dark(#000000,#f2f2f2);--mute:light-dark(#5b5b5b,#a8a8a8);--rule:light-dark(#e2e2e2,#2a2a2a);--panel:light-dark(#f6f6f6,#171717);--y:#FFC617;--c:#00BFF5;--neg:light-dark(#000000,#f2f2f2)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Avenir Next","Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+.bar{height:14px;background:var(--y)}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2{font-weight:800;text-transform:uppercase;letter-spacing:-.01em;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,52px)}
+h2{font-size:clamp(22px,3vw,30px);margin-bottom:14px}
+.series{font-weight:800;font-size:15px;text-transform:uppercase;margin:0 0 10px;color:var(--mute)}
+.lede{font-size:17px;max-width:62ch;margin:14px 0 0}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end}
+.cap{background:var(--c);color:#fff;padding:14px 22px 10px;font-family:Anton,Impact,sans-serif;font-size:clamp(34px,5vw,56px);line-height:1}
+.cap small{display:block;font-family:"Avenir Next","Nunito Sans",sans-serif;font-weight:800;font-size:13px;letter-spacing:.02em;margin-bottom:4px}
+.stage{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:20px;margin-top:28px}
+.fig{position:relative;min-height:360px;border:1px solid var(--rule);background:var(--bg)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig3d{min-height:440px;background:#050505;border:0;overflow:hidden;touch-action:pan-y;cursor:grab}
+.fig3d>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.fig3d.ok>svg{display:none}
+.lbl{position:absolute;inset:0;pointer-events:none}
+.lbl span{position:absolute;transform:translate(-50%,-50%);color:#fff;font-weight:700;font-size:14px;white-space:nowrap;text-shadow:0 0 6px #000,0 0 2px #000}
+.lbl span.k{font-size:16px;font-weight:800;color:#FFC617}
+.drag{position:absolute;left:14px;bottom:12px;color:#9a9a9a;font-size:13px;pointer-events:none}
+.fig3d:not(.ok) .drag{display:none}
+.side{display:grid;grid-template-rows:auto minmax(0,1fr);gap:20px}
+.out{background:var(--y);color:#000;padding:18px 22px}
+.out .q{font-weight:800;text-transform:uppercase;font-size:14px}
+.out .v{font-family:Anton,Impact,sans-serif;font-size:clamp(56px,8vw,88px);line-height:1;margin-top:6px}
+.out .a{font-weight:600;font-size:16px}
+.curve{min-height:220px}
+svg text{font-family:"Avenir Next","Nunito Sans",sans-serif;font-size:14px;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.flow{stroke-dasharray:3 9;animation:fl 1.4s linear infinite}
+@keyframes fl{to{stroke-dashoffset:-24}}
+@media (prefers-reduced-motion:reduce){.flow{animation:none}}
+.ctrl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:20px}
+.pn{background:var(--panel);padding:16px 18px}
+.pn h3{margin:0 0 10px;font-size:14px;font-weight:800;text-transform:uppercase}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 4.2em;gap:10px;align-items:center;margin:6px 0}
+.row label{font-size:15px;font-weight:600}
+.row output{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.row input{grid-column:1/-1;width:100%}
+input[type=range]{appearance:none;height:44px;background:transparent;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:var(--ink)}
+input[type=range]::-moz-range-track{height:4px;background:var(--ink)}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:22px;height:22px;border-radius:50%;background:var(--y);border:2px solid #000;margin-top:-9px}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--y);border:2px solid #000}
+input[type=range]:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+button{font:inherit;font-weight:600;font-size:15px;min-height:44px;padding:8px 14px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{background:var(--panel)}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+.hint{font-size:14px;color:var(--mute);margin:10px 0 0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.merk{font-weight:800;font-size:clamp(22px,2.6vw,30px);line-height:1.2;text-transform:uppercase;margin:0}
+blockquote{margin:0;border-left:6px solid var(--c);padding:4px 0 4px 18px}
+blockquote p{font-size:20px;line-height:1.35;margin:0}
+blockquote .de{font-size:16px;color:var(--mute);margin-top:8px}
+cite{display:block;font-style:normal;font-size:14px;margin-top:10px;color:var(--mute)}
+.lvl{border-top:2px solid var(--ink)}
+details{border-bottom:1px solid var(--rule);padding:6px 0}
+summary{cursor:pointer;font-weight:800;text-transform:uppercase;font-size:16px;padding:12px 0;min-height:44px;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::after{content:"+";font-size:22px;line-height:1}
+details[open] summary::after{content:"−"}
+summary span{font-weight:600;text-transform:none;color:var(--mute);font-size:14px}
+.math{font-family:"Cambria Math","Latin Modern Math",Georgia,serif;font-size:clamp(18px,2.2vw,24px);overflow-x:auto;padding:10px 0;white-space:nowrap}
+.math b{color:var(--c);font-weight:400}
+.math i{font-style:italic}
+.live{font-variant-numeric:tabular-nums;font-size:15px;overflow-x:auto;white-space:nowrap;padding:8px 12px;background:var(--panel)}
+.time{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:8px}
+.time div{border-top:6px solid var(--ink);padding-top:10px}
+.time .yr{font-family:Anton,Impact,sans-serif;font-size:34px;line-height:1}
+.time p{margin:6px 0 0;font-size:15px}
+.human{background:var(--y);color:#000}
+.human cite,.human p{color:#000}
+.human blockquote p{font-size:18px}
+.idx{width:100%;border-collapse:collapse;font-size:16px}
+.idx th{text-align:left;font-size:13px;text-transform:uppercase;border-bottom:2px solid var(--ink);padding:8px 10px 8px 0}
+.idx td{border-bottom:1px solid var(--rule);padding:10px 10px 10px 0;vertical-align:top}
+.idx td:first-child{font-weight:800;white-space:nowrap}
+.idx tr.on td{background:var(--y);color:#000}
+.idx tr.on td:first-child{padding-left:8px}
+.next{background:var(--c);color:#fff}
+.idx a{color:inherit}
+.next h2{margin:0}
+.next p{margin:8px 0 0;max-width:62ch}
+.src{font-size:14px;color:var(--mute)}
+.src a{color:inherit}
+@media (max-width:860px){.stage{grid-template-columns:minmax(0,1fr)}.side{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);grid-template-rows:auto}.ctrl{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ctrl .pn:last-child{grid-column:1/-1}}
+@media (max-width:600px){.idx thead{display:none}.idx tr{display:grid;padding:8px 0;border-bottom:1px solid var(--rule)}.idx td{border:0;padding:2px 8px}.idx td:not(:first-child)::before{content:attr(data-l) ": ";font-weight:800}.top{grid-template-columns:minmax(0,1fr)}.cap{justify-self:start}.side{grid-template-columns:minmax(0,1fr)}.ctrl,.two,.time{grid-template-columns:minmax(0,1fr)}.ctrl .pn:last-child{grid-column:auto}.fig{min-height:300px}.fig3d{min-height:380px}}
+.no3d{position:absolute;inset:0;display:flex;align-items:center;padding:24px;color:#ccc}
+.fig3d.ok .no3d{display:none}
+.ctrl.c2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.out .v{font-size:clamp(44px,6vw,72px)}
+.words.dark .wd{opacity:.45}
+.words{display:flex;flex-wrap:wrap;gap:8px}
+.wd{font-size:18px;min-height:44px;padding:6px 12px;background:color-mix(in srgb,var(--c) calc(var(--a)*160%),var(--bg));border-color:var(--ink)}
+.wd.on{background:var(--y);color:#000;border-color:#000}
+.wbars{display:flex;flex-direction:column;gap:8px}
+.wb{display:grid;grid-template-columns:minmax(0,8em) minmax(0,1fr) 4.4em;gap:10px;align-items:center;font-size:15px}
+.wt{height:12px;background:var(--rule);position:relative}
+.wt i{position:absolute;left:0;top:0;bottom:0;background:var(--c);transition:width .25s}
+.wb.self .wt i{background:var(--mute)}
+.wv{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.th{list-style:none;padding:0;margin:16px 0 0}
+.th li{font-size:18px;font-weight:600;line-height:1.35;padding:10px 0;border-top:1px solid #000}
+.idx a{color:inherit}
+@media (max-width:860px){.ctrl.c2{grid-template-columns:minmax(0,1fr)}}
+.lang{display:flex;justify-content:flex-end;gap:8px;padding:10px max(5vw,16px) 0}.lang a{display:flex;align-items:center;gap:6px;min-height:44px;padding:6px 8px;border:2px solid transparent;color:var(--ink);text-decoration:none;font-weight:800;font-size:13px;text-transform:uppercase}.lang a svg{width:30px;height:20px;display:block;box-shadow:0 0 0 1px var(--rule)}.lang a[aria-current=page]{border-color:var(--ink)}.lang a:hover{background:var(--panel)}.lang a:focus-visible{outline:3px solid var(--c);outline-offset:2px}@media (max-width:600px){.lang a span{display:none}}
+</style>
+</head>
+<body>
+<div class="bar"></div>
+<nav class="lang" aria-label="Sprache · Language · Lingua · Língua"><a href="kapitel5.html" hreflang="de" lang="de" aria-label="Deutsch" aria-current="page"><svg viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#000"/><rect y="6.67" width="30" height="6.67" fill="#DD0000"/><rect y="13.33" width="30" height="6.67" fill="#FFCE00"/></svg><span>de</span></a><a href="en/kapitel5.html" hreflang="en" lang="en" aria-label="English"><svg viewBox="0 0 60 40" aria-hidden="true"><clipPath id="ukc"><rect width="60" height="40"/></clipPath><g clip-path="url(#ukc)"><rect width="60" height="40" fill="#012169"/><path d="M0,0 60,40M60,0 0,40" stroke="#fff" stroke-width="8"/><path d="M0,0 60,40M60,0 0,40" stroke="#C8102E" stroke-width="3"/><path d="M30,0V40M0,20H60" stroke="#fff" stroke-width="12"/><path d="M30,0V40M0,20H60" stroke="#C8102E" stroke-width="7"/></g></svg><span>en</span></a><a href="it/kapitel5.html" hreflang="it" lang="it" aria-label="Italiano"><svg viewBox="0 0 30 20" aria-hidden="true"><rect width="10" height="20" fill="#009246"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#CE2B37"/></svg><span>it</span></a><a href="pt/kapitel5.html" hreflang="pt" lang="pt" aria-label="Português"><svg viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#FF0000"/><rect width="12" height="20" fill="#006600"/><circle cx="12" cy="10" r="4.2" fill="#FFCC00" stroke="#fff" stroke-width=".6"/><circle cx="12" cy="10" r="2.4" fill="#FF0000"/></svg><span>pt</span></a></nav>
+<header class="band">
+<div class="wrap">
+<div class="top">
+<div>
+<p class="series"><a href="index.html" style="color:inherit">Wie KI denkt · und wo der Mensch bleibt</a></p>
+<h1>Attention:<br/>worauf die Maschine schaut</h1>
+<p class="lede">Woher weiß die Maschine, dass mit „es“ das Handy gemeint ist und nicht der Sarg? Bevor sie ein Wort weiterrechnet, schaut sie auf alle anderen Wörter im Satz und verteilt ihre Aufmerksamkeit. <b>Tippe auf ein Wort</b> und sieh, wohin es schaut.</p>
+</div>
+<div class="cap"><small>KAPITEL</small>5 / 7</div>
+</div>
+<div class="stage">
+<div aria-label="Ein Smartphone aus Punkten, auf seinem Bildschirm steht der Satz; vom gewählten Wort spannen sich Bögen aus Partikeln zu den Wörtern, auf die es achtet. Auf Knopfdruck wachsen Sargwände um das Gerät, der Bildschirm erlischt und eine Kerze geht an." class="fig fig3d" id="netBox" role="img"><div class="lbl" id="lbl"></div><div class="drag">Ziehen zum Drehen</div><div class="no3d">Die räumliche Ansicht braucht WebGL. Die Balken rechts zeigen dieselben Gewichte.</div></div>
+<div class="side">
+<div aria-live="polite" class="out">
+<div class="q" id="outQ">Worauf achtet „es“?</div>
+<div class="v" id="outV">Handy</div>
+<div class="a" id="outA">62 % der Aufmerksamkeit</div>
+</div>
+<div class="pn"><div class="wbars" id="bars"></div><button aria-pressed="false" id="bCof" style="margin-top:14px;width:100%">Handy in den Sarg legen</button></div>
+</div>
+</div>
+<div class="pn" style="margin-top:20px">
+<h3>Der Satz · tippe auf ein Wort</h3>
+<div class="words" id="words"></div>
+</div>
+<div class="ctrl c2">
+<div class="pn">
+<h3>Satz</h3>
+<div class="seg" id="sents"></div>
+</div>
+<div class="pn">
+<h3>Aufmerksamkeitskopf</h3>
+<div class="seg" id="heads"></div>
+<p class="hint">Ein echtes Modell hat in jeder Schicht viele Köpfe, die auf verschiedene Beziehungen achten: Bezüge, Nachbarn, Satzbau.</p>
+</div>
+</div>
+<p class="hint">Die Gewichte auf dieser Seite sind von Hand gesetzte, plausible Beispiele, keine Messung an einem echten Modell.</p>
+</div>
+</header>
+<section class="band" style="border-top:1px solid var(--rule)">
+<div class="wrap two">
+<div>
+<h2>Der Merksatz</h2>
+<p class="merk">Die Maschine schaut auf alles zugleich. Der Mensch muss wählen, wohin er schaut.</p>
+</div>
+<div>
+<h2>Das Zitat</h2>
+<blockquote>
+<p>„based solely on attention mechanisms, dispensing with recurrence and convolutions entirely“</p>
+<p class="de">Eine Architektur, die allein auf Aufmerksamkeit beruht und auf alles andere verzichtet.</p>
+<cite>Ashish Vaswani und Kollegen über den Transformer, „Attention Is All You Need“, NIPS 2017</cite>
+</blockquote>
+</div>
+</div>
+</section>
+<section class="band human">
+<div class="wrap two">
+<div>
+<h2>Der Mensch im Zentrum</h2>
+<p class="merk">Stop being illuminated by your phone.</p>
+<cite>Marco Iannelli, Kernbotschaft von Guerilla Domus, Johanniskirche Schwäbisch Gmünd, 2026</cite>
+<ul class="th">
+<li>„Das Werk ist kein Bild und kein Raum, sondern das Verhalten der Menschen.“</li>
+<li>„Der Höhepunkt: wenn man den Bildschirm verlässt.“</li>
+</ul>
+</div>
+<div>
+<p>„Attention Is All You Need“: Mit diesem Titel begann 2017 die Ära der großen Sprachmodelle. Für die Maschine ist Aufmerksamkeit unbegrenzt. Sie schaut in jedem Schritt auf jedes Wort, gleichzeitig, ohne zu ermüden.</p>
+<p>Menschliche Aufmerksamkeit ist das Gegenteil: knapp, kostbar, und sie lässt sich nur einmal vergeben. Wer auf das Display schaut, schaut nicht in das Gesicht gegenüber. Um genau diese Ressource konkurrieren die Bildschirme in unseren Taschen.</p>
+<p>Bei Guerilla Domus lag sie deshalb im Mittelpunkt. Die Gäste legten ihre Smartphones in einen Sarg und bekamen eine Kerze. Für einen Abend ging ihre Aufmerksamkeit wieder dorthin, wo sie hingehört: zu den Menschen im Raum, zur Musik, zum Licht. Probier es oben: Leg das Handy in den Sarg.</p>
+</div>
+</div>
+</section>
+<section class="band">
+<div class="wrap lvl">
+<details open="">
+<summary>Ebene 1 · In Worten <span>für alle</span></summary>
+<p>Jedes Wort stellt eine Frage: Wer im Satz ist für mich wichtig? Jedes andere Wort hält ein Schild hoch: Das bin ich. Je besser Frage und Schild zueinander passen, desto mehr Aufmerksamkeit fließt. Am Ende nimmt jedes Wort etwas von den Wörtern auf, auf die es geachtet hat. So wird aus „es“ ein „es, das Handy“. Das passiert in jeder Schicht des Netzes, für jedes Wort, gleichzeitig.</p>
+</details>
+<details>
+<summary>Ebene 2 · Die Formel <span>mit deinen Werten</span></summary>
+<div class="math">Attention(<b><i>Q</i></b>, <b><i>K</i></b>, <b><i>V</i></b>) = softmax( <b><i>Q</i></b><b><i>K</i></b><sup>T</sup> / √<i>d</i> ) · <b><i>V</i></b></div>
+<div class="live" id="live1"></div>
+<div class="live" id="live2" style="margin-top:6px"></div>
+<p><b><i>Q</i></b> ist die Frage jedes Worts (Query), <b><i>K</i></b> sein Schild (Key), <b><i>V</i></b> das, was es weitergibt (Value). Das Skalarprodukt aus Kapitel 1 misst, wie gut Frage und Schild zusammenpassen. Die Softmax aus Kapitel 4 macht daraus Anteile, die zusammen 100 Prozent ergeben. Die Wurzel aus <i>d</i> hält die Zahlen in einem vernünftigen Bereich.</p>
+</details>
+<details>
+<summary>Ebene 3 · Für Studierende <span>Mehrere Köpfe, Kosten, Kontext</span></summary>
+<p><b>Viele Köpfe.</b> Ein Transformer rechnet in jeder Schicht viele Aufmerksamkeitsköpfe parallel. Jeder lernt eigene Matrizen für Frage, Schild und Wert, und damit eigene Beziehungen. Manche achten auf Nachbarn, manche auf Bezüge, manche auf Satzzeichen. Niemand legt fest, welcher Kopf was tut. Es ergibt sich beim Lernen.</p>
+<p><b>Ohne Reihenfolge.</b> Die Aufmerksamkeit selbst kennt keine Reihenfolge. Damit „Hund beißt Mann“ nicht dasselbe ist wie „Mann beißt Hund“, wird jeder Position eine eigene Kennung beigemischt.</p>
+<p><b>Der Preis.</b> Jedes Wort schaut auf jedes andere. Bei <i>n</i> Tokens sind das <i>n</i>² Vergleiche: Ein doppelt so langer Text kostet in diesem Teil viermal so viel Rechenzeit und Energie. Darum sind lange Kontextfenster teuer, siehe Epilog.</p>
+<p><b>Lesen ist nicht Verstehen.</b> Aufmerksamkeitsgewichte lassen sich anzeigen, aber sie erklären nicht vollständig, warum ein Modell zu einem Ergebnis kommt. Sie sind ein Fenster ins Innere, keine Begründung.</p>
+</details>
+</div>
+</section>
+<section class="band" style="padding-top:0">
+<div class="wrap">
+<h2>Woher es kommt</h2>
+<div class="time">
+<div><div class="yr">2014</div><p>Dzmitry Bahdanau, Kyunghyun Cho und Yoshua Bengio lassen ein Übersetzungsnetz beim Erzeugen jedes Worts auf die passenden Stellen im Ausgangssatz schauen. Die Aufmerksamkeit ist geboren.</p></div>
+<div><div class="yr">2017</div><p>Acht Forschende bei Google stellen den Transformer vor: nur noch Aufmerksamkeit, keine Rekurrenz mehr. Alles lässt sich parallel rechnen.</p></div>
+<div><div class="yr">heute</div><p>Fast alle großen Sprachmodelle sind Transformer. Auch die Antwort, die du gerade liest, ist so entstanden.</p></div>
+</div>
+</div>
+</section>
+<section class="band" style="padding-top:0">
+<div class="wrap">
+<h2>Der Weg in sieben Schritten</h2>
+<table class="idx">
+<thead><tr><th>Kapitel</th><th>Die Maschine</th><th>Der Mensch</th></tr></thead>
+<tbody>
+<tr><td><a href="index.html">Prolog</a></td><td>kreist um den Kern</td><td>„Only those who steer make it real.“</td></tr>
+<tr><td><a href="kapitel1.html">1 Das Neuron</a></td><td>wägt Zahlen ab</td><td>„Kein Automatismus.“</td></tr>
+<tr><td><a href="kapitel2.html">2 Das Netz</a></td><td>verknüpft Milliarden Waagen</td><td>„The process is a network, not a line.“</td></tr>
+<tr><td><a href="kapitel3.html">3 Lernen</a></td><td>tastet sich bergab, Schritt für Schritt</td><td>Muskelatrophie: Wer das Denken auslagert, verlernt es.</td></tr>
+<tr><td><a href="kapitel4.html">4 Vom Baustein zum Wort</a></td><td>zerlegt Sprache, bietet tausend Möglichkeiten</td><td>Der Dialekt als Zeichen der Menschlichkeit. „Authorship is the refusal.“</td></tr>
+<tr class="on"><td>5 Attention</td><td>verteilt Aufmerksamkeit</td><td>„Stop being illuminated by your phone.“</td></tr>
+<tr><td><a href="kapitel6.html">6 Skalierung</a></td><td>wird schneller und größer</td><td>„Tempo ist möglich, wenn es geführt ist.“</td></tr>
+<tr><td><a href="kapitel7.html">7 Der Mensch</a></td><td>war niemals lebendig</td><td>Der Mensch trägt die Maschine. Tutto torna.</td></tr>
+<tr><td><a href="epilog.html">Epilog</a></td><td>verbraucht Strom und Wasser</td><td>Eine Kerze, und jemand, der sie anzündet.</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="band next">
+<div class="wrap">
+<h2><a href="kapitel6.html" style="color:inherit">Kapitel 6 · Skalierung</a></h2>
+<p>Mehr Daten, mehr Parameter, mehr Rechenleistung, und der Fehler sinkt nach einem einfachen Gesetz. 400 Kilometer pro Stunde sind möglich. Wer lenkt?</p>
+</div>
+</section>
+<footer class="band">
+<div class="wrap src">
+<p>Quellen: A. Vaswani, N. Shazeer, N. Parmar, J. Uszkoreit, L. Jones, A. Gomez, Ł. Kaiser, I. Polosukhin, <a href="https://arxiv.org/abs/1706.03762">Attention Is All You Need</a>, NIPS 2017 · D. Bahdanau, K. Cho, Y. Bengio, <a href="https://arxiv.org/abs/1409.0473">Neural Machine Translation by Jointly Learning to Align and Translate</a> (2014). Die Aufmerksamkeitsgewichte auf dieser Seite sind konstruierte Beispiele.</p>
+<p>Wie KI denkt · Marco Iannelli · 2N2L · www.2n2l.de</p>
+</div>
+</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const SENTS=[
+{n:'Handy im Sarg',w:'Marco legt das Handy in den Sarg , weil es ihn ablenkt'.split(' '),sel:9,b:{9:{3:.62,6:.14,1:.06,11:.06},10:{0:.66,1:.1,3:.08},11:{9:.32,10:.28,3:.16,0:.08},1:{0:.38,3:.3,6:.18},6:{5:.25,4:.22,1:.24,3:.1},3:{2:.32,1:.3,6:.12},0:{1:.4,11:.2}}},
+{n:'Licht und Pietà',w:'Das Licht fällt durch das Fenster auf die Pietà , die es golden färbt'.split(' '),sel:11,b:{10:{8:.62,7:.12,2:.06},11:{1:.55,5:.16,2:.08},13:{11:.3,10:.22,12:.2,8:.12},12:{13:.36,8:.22,1:.12},2:{1:.46,5:.2,3:.1},5:{4:.3,3:.22,2:.18},8:{7:.34,6:.2,2:.14}}},
+{n:'Die Kerze',w:'Die Gäste legen ihre Smartphones in den Sarg und zünden eine Kerze an'.split(' '),sel:3,b:{3:{1:.7,2:.08,4:.06},9:{1:.42,12:.26,11:.12},12:{9:.5,11:.16,1:.1},11:{9:.32,10:.3,1:.1},4:{3:.36,2:.24,1:.14},7:{6:.3,5:.22,2:.24},2:{1:.44,4:.26,7:.1}}}];
+const HEADS=[{n:'Bezug'},{n:'Nähe'},{n:'Beides gemischt'}];
+const S={s:0,sel:SENTS[0].sel,h:0};
+const f=(v,d=0)=>(v*100).toFixed(d).replace('.',',');
+const near=(n,i)=>{const w=[...Array(n)].map((_,j)=>j===i?.5:Math.exp(-Math.abs(i-j)*1.1));const s=w.reduce((a,b)=>a+b,0);return w.map(v=>v/s);};
+const bez=(st,i)=>{const n=st.w.length,m=st.b[i];let w=[...Array(n)].fill(0);if(m){let s=0;for(const k in m){w[+k]=m[k];s+=m[k];}const rest=Math.max(0,1-s);w[i]+=rest*.4;const others=[...Array(n).keys()].filter(j=>!(j in m)&&j!==i);others.forEach(j=>w[j]+=rest*.6/Math.max(1,others.length));}else{w=near(n,i).map((v,j)=>j===i?v+.2:v);const s=w.reduce((a,b)=>a+b,0);w=w.map(v=>v/s);}return w;};
+const att=()=>{const st=SENTS[S.s],n=st.w.length,a=bez(st,S.sel),b=near(n,S.sel);return S.h===0?a:S.h===1?b:a.map((v,j)=>(v+b[j])/2);};
+document.getElementById('sents').innerHTML=SENTS.map((s,i)=>`<button data-s="${i}" aria-pressed="${i===0}">${s.n}</button>`).join('');
+document.getElementById('heads').innerHTML=HEADS.map((h,i)=>`<button data-h="${i}" aria-pressed="${i===0}">${h.n}</button>`).join('');
+let G=null;
+const upd=()=>{const st=SENTS[S.s],w=att(),me=st.w[S.sel];
+const order=w.map((v,j)=>[v,j]).filter(x=>x[1]!==S.sel).sort((a,b)=>b[0]-a[0]);const top=order[0];
+document.getElementById('outQ').textContent=`Worauf achtet „${me}“?`;document.getElementById('outV').textContent=st.w[top[1]];document.getElementById('outA').textContent=`${f(top[0])} % der Aufmerksamkeit`;
+document.getElementById('words').innerHTML=st.w.map((x,j)=>`<button class="wd${j===S.sel?' on':''}" data-j="${j}" style="--a:${(w[j]).toFixed(3)}">${x}</button>`).join('');
+const list=w.map((v,j)=>[v,j]).sort((a,b)=>b[0]-a[0]).slice(0,6);
+document.getElementById('bars').innerHTML=list.map(([v,j])=>`<div class="wb${j===S.sel?' self':''}"><span class="wn">${st.w[j]}${j===S.sel?' (selbst)':''}</span><span class="wt"><i style="width:${(v*100).toFixed(1)}%"></i></span><span class="wv">${f(v,1)} %</span></div>`).join('');
+document.getElementById('live1').textContent=`Query: „${me}“   Keys: ${st.w.length} Wörter   Kopf: ${HEADS[S.h].n}`;
+document.getElementById('live2').textContent='softmax(q·k/√d) = ['+w.map(v=>f(v,0)).join(', ')+'] %';
+if(G)G.set(st.w,w,S.sel);};
+document.getElementById('words').addEventListener('click',e=>{const b=e.target.closest('.wd');if(!b)return;S.sel=+b.dataset.j;upd();});
+document.getElementById('sents').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.s=+b.dataset.s;S.sel=SENTS[S.s].sel;document.querySelectorAll('#sents button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));if(G)G.rebuild(SENTS[S.s].w);upd();});
+document.getElementById('heads').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.h=+b.dataset.h;document.querySelectorAll('#heads button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));upd();});
+document.getElementById('bCof').addEventListener('click',e=>{const b=e.currentTarget,on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(on));b.textContent=on?'Handy wieder herausnehmen':'Handy in den Sarg legen';document.getElementById('words').classList.toggle('dark',on);if(G)G.setCoffin(on);});
+document.querySelectorAll('.idx tbody tr').forEach(tr=>{['Kapitel','Maschine','Mensch'].forEach((l,i)=>{if(tr.cells[i])tr.cells[i].dataset.l=l;});});
+const init3D=()=>{
+const T=THREE,box=document.getElementById('netBox'),lbl=document.getElementById('lbl');
+const cv=document.createElement('canvas');box.insertBefore(cv,box.firstChild);
+const R=new T.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+const sc=new T.Scene();sc.background=new T.Color(0x050505);sc.fog=new T.FogExp2(0x050505,.03);
+const cam=new T.PerspectiveCamera(38,1,.1,100);const grp=new T.Group();sc.add(grp);
+const sp=document.createElement('canvas');sp.width=sp.height=64;
+{const x=sp.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.35,'rgba(255,255,255,.55)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);}
+const tex=new T.CanvasTexture(sp);
+let seed=8;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const mk=(n,size)=>{const geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(new Float32Array(n*3),3));geo.setAttribute('color',new T.BufferAttribute(new Float32Array(n*3),3));const p=new T.Points(geo,new T.PointsMaterial({size,map:tex,vertexColors:true,transparent:true,depthWrite:false,blending:T.AdditiveBlending}));p.frustumCulled=false;grp.add(p);return p;};
+const PW=3.6,PL=7.2,GY=-1.2,SW=PW-.5,SL=PL-1.1;
+const rr=(x,z,w,l,r)=>{const dx=Math.max(0,Math.abs(x)-(w/2-r)),dz=Math.max(0,Math.abs(z)-(l/2-r));return Math.hypot(dx,dz)<=r;};
+{const n=41*29,p=mk(n,.06),pa=p.geometry.attributes.position.array,ca=p.geometry.attributes.color.array;let q=0;for(let i=0;i<41;i++)for(let j=0;j<29;j++){pa[q*3]=-10+i*.5;pa[q*3+1]=GY-.2;pa[q*3+2]=-7+j*.5;ca[q*3]=ca[q*3+1]=ca[q*3+2]=.15;q++;}}
+const BN=2600,body=mk(BN,.1);{const pa=body.geometry.attributes.position.array,ca=body.geometry.attributes.color.array;let q=0;while(q<BN){const x=(rnd()-.5)*PW,z=(rnd()-.5)*PL;if(!rr(x,z,PW,PL,.5))continue;const edge=!rr(x,z,PW-.16,PL-.16,.42);const y=edge?GY+rnd()*.3:GY;if(!edge&&rnd()<.75)continue;pa[q*3]=x;pa[q*3+1]=y;pa[q*3+2]=z;const b=edge?.55:.25;ca[q*3]=ca[q*3+1]=ca[q*3+2]=b;q++;}}
+const SN=6000,scr=mk(SN,.16),sb=new Float32Array(SN*3);{let q=0;while(q<SN){const x=(rnd()-.5)*SW,z=(rnd()-.5)*SL;sb[q*3]=x;sb[q*3+1]=GY+.31;sb[q*3+2]=z;q++;}scr.geometry.attributes.position.array.set(sb);scr.geometry.attributes.position.needsUpdate=true;}
+const MAXW=16,HP=120,hl=mk(MAXW*HP,.13),hb=new Float32Array(MAXW*HP*2);for(let i=0;i<MAXW*HP;i++){hb[i*2]=rnd();hb[i*2+1]=rnd();}
+const AP=200,arcs=mk(MAXW*AP,.19),au=new Float32Array(MAXW*AP),ao=new Float32Array(MAXW*AP*3);for(let i=0;i<MAXW*AP;i++){au[i]=rnd();ao[i*3]=rnd()-.5;ao[i*3+1]=rnd()-.5;ao[i*3+2]=rnd()-.5;}
+const CW=6,CL=9.4,CH=1.7,CN=6500,cof=mk(CN,.13),cb=new Float32Array(CN*3);
+const CV=[[-.33*CW,-CL/2],[.33*CW,-CL/2],[.5*CW,-CL/2+.3*CL],[.33*CW,CL/2],[-.33*CW,CL/2],[-.5*CW,-CL/2+.3*CL]];
+const EL=CV.map((a,i)=>{const b=CV[(i+1)%6];return Math.hypot(b[0]-a[0],b[1]-a[1]);}),ET=EL.reduce((x,y)=>x+y,0);
+for(let i=0;i<CN;i++){let r=rnd()*ET,e=0;while(r>EL[e]){r-=EL[e];e++;}const a=CV[e],b=CV[(e+1)%6],u=r/EL[e],h=rnd();const top=rnd()<.15;cb[i*3]=a[0]+(b[0]-a[0])*u;cb[i*3+2]=a[1]+(b[1]-a[1])*u;cb[i*3+1]=top?1:h;}
+const CAN=900,can=mk(CAN,.16),canb=new Float32Array(CAN*3);for(let i=0;i<CAN;i++){canb[i*3]=rnd();canb[i*3+1]=rnd()*Math.PI*2;canb[i*3+2]=rnd();}
+let words=[],W8=new Float32Array(MAXW),wcur=new Float32Array(MAXW),sel=0,lay=[],coffin=0,ctgt=0;
+const span=c=>{const s=document.createElement('span');if(c)s.className=c;lbl.appendChild(s);return s;};
+const L=[...Array(MAXW)].map(()=>span()),Lp=[...Array(MAXW)].map(()=>span('t')),Lc=span('k');
+const rebuild=ws=>{words=ws;lay=[];const lw=SW-.3;let x=0,z=0,line=[];const lines=[];ws.forEach((w,i)=>{const wd=Math.max(.3,[...w].length*.16);if(x+wd>lw&&line.length){lines.push(line);line=[];x=0;}line.push({i,wd,x});x+=wd+.18;});if(line.length)lines.push(line);
+const z0=-(lines.length-1)*1.15/2;lines.forEach((ln,k)=>{const tot=ln[ln.length-1].x+ln[ln.length-1].wd;ln.forEach(o=>{lay[o.i]={x:-tot/2+o.x+o.wd/2,z:z0+k*1.15+.6,w:o.wd};});});};
+const set=(ws,w,s)=>{if(ws!==words)rebuild(ws);w.forEach((v,i)=>W8[i]=v);for(let i=w.length;i<MAXW;i++)W8[i]=0;sel=s;};
+const setCoffin=on=>{ctgt=on?1:0;};
+let yaw=0,pitch=.82,drag=null,Wd=1,H=1;
+box.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,yaw,pitch};box.setPointerCapture(e.pointerId);box.style.cursor='grabbing';});
+box.addEventListener('pointermove',e=>{if(!drag)return;yaw=drag.yaw+(e.clientX-drag.x)*.008;pitch=Math.max(.2,Math.min(1.45,drag.pitch+(e.clientY-drag.y)*.006));});
+const end=()=>{drag=null;box.style.cursor='';};box.addEventListener('pointerup',end);box.addEventListener('pointercancel',end);
+let DD=12;const size=()=>{Wd=box.clientWidth;H=box.clientHeight;if(!Wd||!H)return;R.setSize(Wd,H,false);cam.aspect=Wd/H;const tn=Math.tan(19*Math.PI/180);DD=Math.max(4.6/(tn*cam.aspect),3.5/tn);cam.position.set(0,.2,DD);cam.lookAt(0,-.1,0);cam.updateProjectionMatrix();};
+const ro3=new ResizeObserver(size);ro3.observe(box);size();
+const red=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const v=new T.Vector3();
+const place=(s,p)=>{v.set(p[0],p[1],p[2]).applyMatrix4(grp.matrixWorld).project(cam);s.style.left=((v.x+1)/2*Wd).toFixed(1)+'px';s.style.top=((1-v.y)/2*H).toFixed(1)+'px';};
+const t0=performance.now();let prev=t0;
+const loop=now=>{const t=red?0:(now-t0)/1000,dt=Math.min(.05,(now-prev)/1000);prev=now;const n=words.length;
+coffin+=red?(ctgt-coffin):(ctgt-coffin)*Math.min(1,dt*1.6);const lit=1-coffin;cam.position.set(0,.2+coffin*.8,DD*(1+.32*coffin));cam.lookAt(0,-.1,0);
+grp.rotation.y=yaw+(red||drag?0:Math.sin(t*.11)*.08);grp.rotation.x=pitch;
+const sc2=scr.geometry.attributes.color.array;for(let q=0;q<SN;q++){const f=(Math.sin(sb[q*3]*3+t*.8)+Math.sin(sb[q*3+2]*2-t*.6))*.04;const b=(.2+f)*lit;sc2[q*3]=b*.55;sc2[q*3+1]=b*.85;sc2[q*3+2]=b*1.1;}scr.geometry.attributes.color.needsUpdate=true;
+const ha=hl.geometry.attributes.position.array,hc=hl.geometry.attributes.color.array,aa=arcs.geometry.attributes.position.array,ac=arcs.geometry.attributes.color.array;
+const S0=lay[sel]||{x:0,z:0,w:1};
+for(let i=0;i<MAXW;i++){wcur[i]+=red?(W8[i]-wcur[i]):(W8[i]-wcur[i])*Math.min(1,dt*5);const on=i<n,o=lay[i],isS=i===sel,k=Math.min(1,wcur[i]*2.2);
+for(let j=0;j<HP;j++){const q=i*HP+j;if(!on){ha[q*3+1]=-99;hc[q*3]=hc[q*3+1]=hc[q*3+2]=0;continue;}ha[q*3]=o.x+(hb[q*2]-.5)*o.w;ha[q*3+1]=GY+.34+(isS?.06:0);ha[q*3+2]=o.z+(hb[q*2+1]-.5)*.42;const c=isS?[1,.78,.09]:[.2+.8*k,.2+.8*k,.25+.75*k],b=(isS?1:.25+.75*k)*lit;hc[q*3]=c[0]*b;hc[q*3+1]=c[1]*b;hc[q*3+2]=c[2]*b;}
+const cnt=on&&!isS?Math.round(AP*Math.min(1,wcur[i]*2.4)):0;
+for(let j=0;j<AP;j++){const q=i*AP+j;if(j>=cnt||lit<.02){aa[q*3+1]=-99;ac[q*3]=ac[q*3+1]=ac[q*3+2]=0;continue;}const u=(au[q]+t*.4)%1,a=[o.x,GY+.36,o.z],b=[S0.x,GY+.4,S0.z],d=Math.hypot(a[0]-b[0],a[2]-b[2]),mid=[(a[0]+b[0])/2,GY+2.6+d*.8,(a[2]+b[2])/2],m=1-u;
+const x=m*m*a[0]+2*m*u*mid[0]+u*u*b[0],y=m*m*a[1]+2*m*u*mid[1]+u*u*b[1],z=m*m*a[2]+2*m*u*mid[2]+u*u*b[2],spr=Math.sin(Math.PI*u)*.12;aa[q*3]=x+ao[q*3]*spr;aa[q*3+1]=y+ao[q*3+1]*spr;aa[q*3+2]=z+ao[q*3+2]*spr;const br=(.85+.15*k)*lit;ac[q*3]=br;ac[q*3+1]=br*.8;ac[q*3+2]=br*.35;}}
+hl.geometry.attributes.position.needsUpdate=hl.geometry.attributes.color.needsUpdate=arcs.geometry.attributes.position.needsUpdate=arcs.geometry.attributes.color.needsUpdate=true;
+const ca=cof.geometry.attributes.position.array,cc=cof.geometry.attributes.color.array;for(let q=0;q<CN;q++){ca[q*3]=cb[q*3];ca[q*3+2]=cb[q*3+2];ca[q*3+1]=GY-.15+cb[q*3+1]*CH*coffin;const b=coffin*(.35+.45*cb[q*3+1]);cc[q*3]=b*.95;cc[q*3+1]=b*.72;cc[q*3+2]=b*.45;}cof.geometry.attributes.position.needsUpdate=cof.geometry.attributes.color.needsUpdate=true;
+const cpa=can.geometry.attributes.position.array,cpc=can.geometry.attributes.color.array,cx=CW/2+1.3,cz=-1.4,chh=1.5,fl=red?0:Math.sin(t*9)*.05+Math.sin(t*23)*.03;
+for(let q=0;q<CAN;q++){const u=canb[q*3],a=canb[q*3+1],r=canb[q*3+2];if(q<CAN*.6){const rad=.24*(r<.7?1:Math.sqrt(r));cpa[q*3]=cx+Math.cos(a)*rad;cpa[q*3+1]=GY-.15+u*chh*coffin;cpa[q*3+2]=cz+Math.sin(a)*rad;const b=coffin*(.45+.4*u);cpc[q*3]=b;cpc[q*3+1]=b*.94;cpc[q*3+2]=b*.82;}else{const rad=.13*Math.sin(Math.PI*Math.pow(u,.6))*(1-u*.4)*r;cpa[q*3]=cx+Math.cos(a)*rad;cpa[q*3+1]=GY-.15+chh+.05+u*(.6+fl);cpa[q*3+2]=cz+Math.sin(a)*rad;const w=1-u,b=Math.max(0,coffin*1.4-.4);cpc[q*3]=b;cpc[q*3+1]=b*(.55+.4*w);cpc[q*3+2]=b*(.08+.5*w*w);}}
+can.geometry.attributes.position.needsUpdate=can.geometry.attributes.color.needsUpdate=true;
+grp.updateMatrixWorld();
+for(let i=0;i<MAXW;i++){const on=i<n&&lit>.15,o=lay[i];L[i].style.display=on?'':'none';Lp[i].style.display=on&&i!==sel&&wcur[i]>.04?'':'none';if(!on)continue;const isS=i===sel;L[i].textContent=words[i];L[i].style.color=isS?'#FFC617':'#fff';L[i].style.opacity=lit;place(L[i],[o.x,GY+.36,o.z+.02]);Lp[i].textContent=Math.round(wcur[i]*100)+' %';place(Lp[i],[o.x,GY+.36,o.z-.42]);}
+Lc.textContent='Stop being illuminated by your phone.';Lc.style.display=coffin>.6?'':'none';Lc.style.opacity=Math.min(1,(coffin-.6)/.3);place(Lc,[0,GY+CH*coffin+.9,-CL/2-.2]);
+R.render(sc,cam);requestAnimationFrame(loop);};
+rebuild(SENTS[0].w);requestAnimationFrame(loop);box.classList.add('ok');return {set,rebuild,setCoffin};};
+try{if(window.THREE)G=init3D();}catch(err){G=null;}
+upd();
+}
+</script>
+</body>
+</html>

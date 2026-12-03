@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>How AI thinks Prolog</title>
+<link rel="alternate" hreflang="de" href="../index.html"><link rel="alternate" hreflang="en" href="../en/index.html"><link rel="alternate" hreflang="it" href="../it/index.html"><link rel="alternate" hreflang="pt" href="../pt/index.html">
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800&amp;display=swap" rel="stylesheet"/>
+<style>
+/* VOICE everyday learning, 2N2L studio: sachlich, klar, ein Gedanke pro Kapitel
+   IDEA Bottega Schaubild im Raum: der Mensch als Kern, Ringe aus Zeit und Gemeinschaft, die KI kreist
+   PICTURE Punktwolkenringe um einen leuchtenden Kern, daneben das Vehikel Video
+   COLOUR Weiß, Schwarz, Gelb FFC617 als Balken und Ergebnis, Cyan 00BFF5 für positive Gewichte
+   TYPE Avenir Next (Fallback Nunito Sans), Versaltitel; Anton für die Kapitelfolie
+   LAYOUT Titel quer oben, Bild volle Breite, Regler darunter; Telefon: Titel, Bild, Regler */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0d0d);--ink:light-dark(#000000,#f2f2f2);--mute:light-dark(#5b5b5b,#a8a8a8);--rule:light-dark(#e2e2e2,#2a2a2a);--panel:light-dark(#f6f6f6,#171717);--y:#FFC617;--c:#00BFF5;--neg:light-dark(#000000,#f2f2f2)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Avenir Next","Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+.bar{height:14px;background:var(--y)}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2{font-weight:800;text-transform:uppercase;letter-spacing:-.01em;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,52px)}
+h2{font-size:clamp(22px,3vw,30px);margin-bottom:14px}
+.series{font-weight:800;font-size:15px;text-transform:uppercase;margin:0 0 10px;color:var(--mute)}
+.lede{font-size:17px;max-width:62ch;margin:14px 0 0}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end}
+.cap{background:var(--c);color:#fff;padding:14px 22px 10px;font-family:Anton,Impact,sans-serif;font-size:clamp(34px,5vw,56px);line-height:1}
+.cap small{display:block;font-family:"Avenir Next","Nunito Sans",sans-serif;font-weight:800;font-size:13px;letter-spacing:.02em;margin-bottom:4px}
+.stage{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:20px;margin-top:28px}
+.fig{position:relative;min-height:360px;border:1px solid var(--rule);background:var(--bg)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig3d{min-height:440px;background:#050505;border:0;overflow:hidden;touch-action:pan-y;cursor:grab}
+.fig3d>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.fig3d.ok>svg{display:none}
+.lbl{position:absolute;inset:0;pointer-events:none}
+.lbl span{position:absolute;transform:translate(-50%,-50%);color:#fff;font-weight:700;font-size:14px;white-space:nowrap;text-shadow:0 0 6px #000,0 0 2px #000}
+.lbl span.k{font-size:16px;font-weight:800;color:#FFC617}
+.drag{position:absolute;left:14px;bottom:12px;color:#9a9a9a;font-size:13px;pointer-events:none}
+.fig3d:not(.ok) .drag{display:none}
+.side{display:grid;grid-template-rows:auto minmax(0,1fr);gap:20px}
+.out{background:var(--y);color:#000;padding:18px 22px}
+.out .q{font-weight:800;text-transform:uppercase;font-size:14px}
+.out .v{font-family:Anton,Impact,sans-serif;font-size:clamp(56px,8vw,88px);line-height:1;margin-top:6px}
+.out .a{font-weight:600;font-size:16px}
+.curve{min-height:220px}
+svg text{font-family:"Avenir Next","Nunito Sans",sans-serif;font-size:14px;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.flow{stroke-dasharray:3 9;animation:fl 1.4s linear infinite}
+@keyframes fl{to{stroke-dashoffset:-24}}
+@media (prefers-reduced-motion:reduce){.flow{animation:none}}
+.ctrl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:20px}
+.pn{background:var(--panel);padding:16px 18px}
+.pn h3{margin:0 0 10px;font-size:14px;font-weight:800;text-transform:uppercase}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 4.2em;gap:10px;align-items:center;margin:6px 0}
+.row label{font-size:15px;font-weight:600}
+.row output{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.row input{grid-column:1/-1;width:100%}
+input[type=range]{appearance:none;height:44px;background:transparent;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:var(--ink)}
+input[type=range]::-moz-range-track{height:4px;background:var(--ink)}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:22px;height:22px;border-radius:50%;background:var(--y);border:2px solid #000;margin-top:-9px}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--y);border:2px solid #000}
+input[type=range]:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+button{font:inherit;font-weight:600;font-size:15px;min-height:44px;padding:8px 14px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{background:var(--panel)}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+.hint{font-size:14px;color:var(--mute);margin:10px 0 0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.merk{font-weight:800;font-size:clamp(22px,2.6vw,30px);line-height:1.2;text-transform:uppercase;margin:0}
+blockquote{margin:0;border-left:6px solid var(--c);padding:4px 0 4px 18px}
+blockquote p{font-size:20px;line-height:1.35;margin:0}
+blockquote .de{font-size:16px;color:var(--mute);margin-top:8px}
+cite{display:block;font-style:normal;font-size:14px;margin-top:10px;color:var(--mute)}
+.lvl{border-top:2px solid var(--ink)}
+details{border-bottom:1px solid var(--rule);padding:6px 0}
+summary{cursor:pointer;font-weight:800;text-transform:uppercase;font-size:16px;padding:12px 0;min-height:44px;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::after{content:"+";font-size:22px;line-height:1}
+details[open] summary::after{content:"−"}
+summary span{font-weight:600;text-transform:none;color:var(--mute);font-size:14px}
+.math{font-family:"Cambria Math","Latin Modern Math",Georgia,serif;font-size:clamp(18px,2.2vw,24px);overflow-x:auto;padding:10px 0;white-space:nowrap}
+.math b{color:var(--c);font-weight:400}
+.math i{font-style:italic}
+.live{font-variant-numeric:tabular-nums;font-size:15px;overflow-x:auto;white-space:nowrap;padding:8px 12px;background:var(--panel)}
+.time{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:8px}
+.time div{border-top:6px solid var(--ink);padding-top:10px}
+.time .yr{font-family:Anton,Impact,sans-serif;font-size:34px;line-height:1}
+.time p{margin:6px 0 0;font-size:15px}
+.human{background:var(--y);color:#000}
+.human cite,.human p{color:#000}
+.human blockquote p{font-size:18px}
+.idx{width:100%;border-collapse:collapse;font-size:16px}
+.idx th{text-align:left;font-size:13px;text-transform:uppercase;border-bottom:2px solid var(--ink);padding:8px 10px 8px 0}
+.idx td{border-bottom:1px solid var(--rule);padding:10px 10px 10px 0;vertical-align:top}
+.idx td:first-child{font-weight:800;white-space:nowrap}
+.idx tr.on td{background:var(--y);color:#000}
+.idx tr.on td:first-child{padding-left:8px}
+.next{background:var(--c);color:#fff}
+.idx a{color:inherit}
+.next h2{margin:0}
+.next p{margin:8px 0 0;max-width:62ch}
+.src{font-size:14px;color:var(--mute)}
+.src a{color:inherit}
+@media (max-width:860px){.stage{grid-template-columns:minmax(0,1fr)}.side{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);grid-template-rows:auto}.ctrl{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ctrl .pn:last-child{grid-column:1/-1}}
+@media (max-width:600px){.idx thead{display:none}.idx tr{display:grid;padding:8px 0;border-bottom:1px solid var(--rule)}.idx td{border:0;padding:2px 8px}.idx td:not(:first-child)::before{content:attr(data-l) ": ";font-weight:800}.top{grid-template-columns:minmax(0,1fr)}.cap{justify-self:start}.side{grid-template-columns:minmax(0,1fr)}.ctrl,.two,.time{grid-template-columns:minmax(0,1fr)}.ctrl .pn:last-child{grid-column:auto}.fig{min-height:300px}.fig3d{min-height:380px}}
+.stage.pro{grid-template-columns:minmax(0,1.55fr) minmax(0,.62fr);align-items:start}
+.stage.pro .fig3d{height:clamp(360px,62vh,600px);min-height:0}
+.vid{margin:0;display:flex;flex-direction:column;gap:8px}
+.vid video{width:100%;aspect-ratio:9/16;background:#000;display:block;object-fit:cover}
+.vid figcaption{font-size:13px;color:var(--mute)}
+.lbl span.r{font-size:13px;font-weight:600;color:#bdbdbd}
+.no3d{position:absolute;inset:0;display:flex;align-items:center;padding:24px;color:#ccc}
+.fig3d.ok .no3d{display:none}
+.go{font-weight:800;color:inherit;text-decoration:underline;text-underline-offset:4px;display:inline-block;padding:10px 0}
+.dark{background:#050505;color:#fff}
+.dark h2{color:#fff}
+.dark cite{color:#9a9a9a}
+.script p{font-size:clamp(22px,3.2vw,38px);line-height:1.2;font-weight:800;margin:0 0 14px;max-width:24ch}
+.script p b{color:#00BFF5;font-weight:800}
+.script p.y{color:#FFC617}
+.script p.end{font-weight:600;font-size:clamp(18px,2.2vw,24px);margin-top:26px}
+.script p.end span{display:block;font-family:Anton,Impact,sans-serif;color:#FFC617;font-size:clamp(40px,6vw,72px);line-height:1.05;margin-top:6px;text-transform:uppercase}
+.th{list-style:none;padding:0;margin:16px 0 0}
+.th li{font-size:18px;font-weight:600;line-height:1.35;padding:10px 0;border-top:1px solid currentColor}
+.human .th li{border-color:#000}
+.pieta{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+.pieta figure{margin:0}
+.pieta img{width:100%;height:auto;display:block}
+.wall{list-style:none;padding:0;margin:0 0 12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(24px,4vw,56px)}
+.wall li{border-top:2px solid var(--ink);padding:14px 0 18px;font-size:clamp(18px,2vw,22px);line-height:1.3}
+.idx a{color:inherit}
+@media (max-width:860px){.stage.pro{grid-template-columns:minmax(0,1fr)}.vid{max-width:380px}}
+@media (max-width:600px){.pieta,.wall{grid-template-columns:minmax(0,1fr)}}
+.lang{display:flex;justify-content:flex-end;gap:8px;padding:10px max(5vw,16px) 0}.lang a{display:flex;align-items:center;gap:6px;min-height:44px;padding:6px 8px;border:2px solid transparent;color:var(--ink);text-decoration:none;font-weight:800;font-size:13px;text-transform:uppercase}.lang a svg{width:30px;height:20px;display:block;box-shadow:0 0 0 1px var(--rule)}.lang a[aria-current=page]{border-color:var(--ink)}.lang a:hover{background:var(--panel)}.lang a:focus-visible{outline:3px solid var(--c);outline-offset:2px}@media (max-width:600px){.lang a span{display:none}}
+html[lang=en] blockquote .de{display:none}
+</style>
+</head>
+<body>
+<div class="bar"></div>
+<nav class="lang" aria-label="Sprache · Language · Lingua · Língua"><a href="../index.html" hreflang="de" lang="de" aria-label="Deutsch"><svg viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#000"/><rect y="6.67" width="30" height="6.67" fill="#DD0000"/><rect y="13.33" width="30" height="6.67" fill="#FFCE00"/></svg><span>de</span></a><a href="../en/index.html" hreflang="en" lang="en" aria-label="English" aria-current="page"><svg viewBox="0 0 60 40" aria-hidden="true"><clipPath id="ukc"><rect width="60" height="40"/></clipPath><g clip-path="url(#ukc)"><rect width="60" height="40" fill="#012169"/><path d="M0,0 60,40M60,0 0,40" stroke="#fff" stroke-width="8"/><path d="M0,0 60,40M60,0 0,40" stroke="#C8102E" stroke-width="3"/><path d="M30,0V40M0,20H60" stroke="#fff" stroke-width="12"/><path d="M30,0V40M0,20H60" stroke="#C8102E" stroke-width="7"/></g></svg><span>en</span></a><a href="../it/index.html" hreflang="it" lang="it" aria-label="Italiano"><svg viewBox="0 0 30 20" aria-hidden="true"><rect width="10" height="20" fill="#009246"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#CE2B37"/></svg><span>it</span></a><a href="../pt/index.html" hreflang="pt" lang="pt" aria-label="Português"><svg viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#FF0000"/><rect width="12" height="20" fill="#006600"/><circle cx="12" cy="10" r="4.2" fill="#FFCC00" stroke="#fff" stroke-width=".6"/><circle cx="12" cy="10" r="2.4" fill="#FF0000"/></svg><span>pt</span></a></nav>
+<header class="band">
+<div class="wrap">
+<div class="top">
+<div>
+<p class="series">How AI thinks · and where the human remains</p>
+<h1>The human<br/>at the centre</h1>
+<p class="lede">Before we take the machine apart, neuron by neuron, one question first: who steers? This page gathers the theses that run through all seven chapters. The human stands at the centre. AI circles around: as a vehicle, as a resonance chamber, as an amplifier.</p>
+</div>
+<div class="cap"><small>PROLOGUE</small>0 / 7</div>
+</div>
+<div class="stage pro">
+<div aria-label="Spatial point cloud: the human as a glowing core, surrounded by rings; on the innermost ring a small cloud circles, the AI" class="fig fig3d" id="netBox" role="img"><div class="lbl" id="lbl"></div><div class="drag">Drag to rotate</div><div class="no3d">The spatial view needs WebGL.</div></div>
+<figure class="vid">
+<video controls="" id="vid" playsinline="" poster="../vehikel.jpg" preload="metadata" src="../vehikel.mp4"></video>
+<figcaption>The Vehicle. Video, 37 seconds, made with AI, steered by Marco Iannelli, 2026.</figcaption>
+</figure>
+</div>
+<p class="hint">The rings, from inside out: dialogue human · AI, times for thinking and rising, the interpersonal, cultural memory, tutto torna. The small cyan cloud is the AI: it circles on the innermost ring and exchanges with the core.</p>
+</div>
+</header>
+<section class="band" style="border-top:1px solid var(--rule)">
+<div class="wrap two">
+<div>
+<h2>It begins with a memory</h2>
+<p class="merk">“A formula with several unknowns. You can scale it up to infinitely many.”</p>
+<cite>This is how Marco Iannelli remembers Prof. Dr.-Ing. Nicola Wolpert, mathematician at HFT Stuttgart, explaining AI: at the panel “Future of AI in architecture?” of the series BRENNPUNKT ARCHITEKTUR on 6 December 2023, with Prof. Oliver Fritz and Prof. Dr. Ludger Hovestadt, moderated by Prof. Peter Krebs.</cite>
+</div>
+<div>
+<p>The memory hits the core. An AI is a single, enormous formula. Its unknowns are the weights, hundreds of billions of them in large language models. The formula is not solved as at school but approximated: step by step, until it fits the data.</p>
+<p>“Infinite” is almost right. It is mathematically proven that a network with enough neurons can reproduce any continuous shape as precisely as you like. You do not need infinitely many unknowns, just enough.</p>
+<p><a class="go" href="kapitel1.html">Chapter 1 · The neuron →</a> <a class="go" href="kapitel2.html">Chapter 2 · The network →</a></p>
+</div>
+</div>
+</section>
+<section class="band dark">
+<div class="wrap">
+<h2>The Vehicle</h2>
+<div class="script">
+<p>400 kilometers per hour.</p>
+<p>AI is a vehicle for our thoughts.</p>
+<p>New records are possible, so is flying off the road.</p>
+<p>Let go of the wheel and you lose your strength, <b>muscle atrophy of the mind.</b></p>
+<p class="y">Only those who steer make it real.</p>
+<p>This video was made by AI. I did the steering.</p>
+<p>I'm writing the manifesto right now, by hand.</p>
+<p class="end">The future is not necessarily ahead. <span>Tutto torna.</span></p>
+</div>
+<cite>Marco Iannelli, spoken text of the video “The Vehicle”, 2026</cite>
+</div>
+</section>
+<section class="band">
+<div class="wrap two">
+<div>
+<h2>Muscle atrophy</h2>
+<p class="merk">What we outsource withers.</p>
+<p>Whoever hands thinking over to AI completely unlearns it, just as a muscle wastes away when it no longer carries weight. The thesis emerged at the Vectorworks Education Days. It is not an argument against the machine but one for training.</p>
+<ul class="th">
+<li>„A prompt delivers an object. Understanding delivers a family of objects.“</li>
+<li>„Anthropic or atrophic: a few letters decide the direction.“</li>
+</ul>
+<cite>Marco Iannelli, guest lecture “Mano, Formula, Parola”, Politecnico di Milano, 2026</cite>
+</div>
+<div>
+<h2>The amplifier</h2>
+<p class="merk">AI as vehicle, resonance chamber, amplifier. No automatism.</p>
+<cite>Marco Iannelli, Bottega alla pari, 2026</cite>
+<p>On 26 November 2026 Antonio Cisternino, University of Pisa, spoke in the webinar of the Vatican Dicastery for Communication about <i>“Using AI as a human amplifier”</i>. An amplifier makes louder what is already there. It does not invent a voice. If the signal is empty, it amplifies noise.</p>
+<p>This is where both images meet: the vehicle needs a driver, the amplifier a voice. In both cases the human is the source.</p>
+</div>
+</div>
+</section>
+<section class="band human">
+<div class="wrap two">
+<div>
+<h2>The interpersonal</h2>
+<p class="merk">Stop being illuminated by your phone.</p>
+<cite>Marco Iannelli, core message of Guerilla Domus, Johanniskirche Schwäbisch Gmünd, 2026</cite>
+</div>
+<div>
+<p>At Guerilla Domus the guests laid their smartphones in a coffin at the west portal and received a candle in return: real light instead of screen light. The images on the walls had been made with AI. The work, however, was the evening itself, the people in the room, connected live with Molfetta.</p>
+<p>Not a critique of technology, but a return to the human. Technology should extend human experience, not replace it. For in every human being there is a piece of God.</p>
+<ul class="th">
+<li>“The work is not an image and not a space, but the behaviour of the people.”</li>
+<li>“The climax: when you leave the screen.”</li>
+</ul>
+<p><a class="go" href="https://guerilladomus.art">guerilladomus.art →</a></p>
+</div>
+</div>
+</section>
+<section class="band">
+<div class="wrap pieta">
+<figure><img alt="Painting of a modern Pietà: a man in Mary’s pose holds a lifeless, angular robot figure on his lap and smiles; in front of the painting an unplugged power plug lies on the church floor" height="1200" src="../pieta.jpg" width="900"/></figure>
+<div>
+<h2>The Pietà without grief</h2>
+<p class="merk">The human carries the machine. It was never alive.</p>
+<cite>Marco Iannelli, “Squaring the blurred circle”, working title, 2026</cite>
+<p>Michelangelo’s Mary mourns her son. Here the human sits in her pose and carries a lifeless machine, yet does not mourn. He smiles, because he recognises: it replaces no human being, and it has never lived.</p>
+<p>The plug lies outside on the floor. The human knows when to switch the machine off and set it aside. Behind him stands Leonardo’s Vitruvian Man: the measure of all things, this one included.</p>
+<blockquote style="margin-top:20px">
+<p>“a valuable tool that requires caution”</p>
+<cite>Pope Leo XIV, encyclical “Magnifica Humanitas. On safeguarding the human person in the age of artificial intelligence”, 2026</cite>
+</blockquote>
+</div>
+</div>
+</section>
+<section class="band" style="padding-top:0">
+<div class="wrap">
+<h2>Theses</h2>
+<ol class="wall">
+<li><b>Designing comes from discarding.</b></li>
+<li><b>„The camera never offered a picture. The machine offers thousands. Authorship is no longer the click, it is the refusal.“</b></li>
+<li><b>„27.000 objects placed by one script. Every weight behind them was a human decision.“</b></li>
+<li><b>„A photorealistic rendering is a contract. An artistic image is an invitation.“</b></li>
+<li><b>The process is a network, not a line.</b></li>
+<li><b>Speed is possible when it is guided.</b></li>
+<li><b>Time to think and time to rise, like a good sourdough.</b></li>
+<li><b>The future is not necessarily ahead. Tutto torna.</b></li>
+</ol>
+<cite>Marco Iannelli, from the manifesto, Bottega alla pari, Pentimento and the Milan lecture, 2026</cite>
+</div>
+</section>
+<section class="band" style="padding-top:0">
+<div class="wrap">
+<h2>The path in seven steps</h2>
+<table class="idx">
+<thead><tr><th>Chapter</th><th>The machine</th><th>The human</th></tr></thead>
+<tbody>
+<tr class="on"><td>Prologue</td><td>circles the core</td><td>“Only those who steer make it real.”</td></tr>
+<tr><td><a href="kapitel1.html">1 The neuron</a></td><td>weighs numbers</td><td>“No automatism.”</td></tr>
+<tr><td><a href="kapitel2.html">2 The network</a></td><td>links billions of scales</td><td>“The process is a network, not a line.”</td></tr>
+<tr><td><a href="kapitel3.html">3 Learning</a></td><td>feels its way downhill, step by step</td><td>Muscle atrophy: whoever outsources thinking unlearns it.</td></tr>
+<tr><td><a href="kapitel4.html">4 From token to word</a></td><td>breaks language apart, offers a thousand options</td><td>Dialect as a sign of humanity. “Authorship is the refusal.”</td></tr>
+<tr><td><a href="kapitel5.html">5 Attention</a></td><td>distributes attention</td><td>“Stop being illuminated by your phone.”</td></tr>
+<tr><td><a href="kapitel6.html">6 Scaling</a></td><td>gets faster and bigger</td><td>“Speed is possible when it is guided.”</td></tr>
+<tr><td><a href="kapitel7.html">7 The human</a></td><td>was never alive</td><td>The human carries the machine. Tutto torna.</td></tr>
+<tr><td><a href="epilog.html">Epilogue</a></td><td>consumes power and water</td><td>A candle, and someone who lights it.</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<footer class="band">
+<div class="wrap src">
+<p>Sources: Leo XIV, <a href="https://www.vatican.va/content/leo-xiv/de/encyclicals/documents/20260515-magnifica-humanitas.html">Magnifica Humanitas</a> (2026) · Dicastery for Communication, <a href="https://www.comunicazione.va/en/notizie/notizie-2026/using-ai-as-a-human-amplifier.html">Using AI as a human amplifier</a> (2026) · <a href="https://guerilladomus.art">Guerilla Domus</a> · HFT Stuttgart, <a href="https://www.hft-stuttgart.de/architektur-und-gestaltung/news/brennpunkt-architektur-2">BRENNPUNKT ARCHITEKTUR: Zukunft der KI in der Architektur?</a> (2023) · <a href="https://www.2n2l.de/bottega/">Bottega alla pari</a>. Quotations from German sources translated for this page.</p>
+<p>How AI thinks · Marco Iannelli · 2N2L · www.2n2l.de</p>
+</div>
+</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+document.querySelectorAll('.idx tbody tr').forEach(tr=>{['Chapter','Machine','Human'].forEach((l,i)=>{if(tr.cells[i])tr.cells[i].dataset.l=l;});});
+const RINGS=[{r:2.6,n:'Dialogue human · AI'},{r:3.9,n:'Time to think and rise'},{r:5.2,n:'The interpersonal'},{r:6.5,n:'Cultural memory'},{r:7.8,n:'Tutto torna'}];
+const init3D=()=>{
+const T=THREE,box=document.getElementById('netBox'),lbl=document.getElementById('lbl');
+const cv=document.createElement('canvas');box.insertBefore(cv,box.firstChild);
+const R=new T.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+const sc=new T.Scene();sc.background=new T.Color(0x050505);sc.fog=new T.FogExp2(0x050505,.024);
+const cam=new T.PerspectiveCamera(42,1,.1,100);const grp=new T.Group();sc.add(grp);
+const sp=document.createElement('canvas');sp.width=sp.height=64;
+{const x=sp.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.35,'rgba(255,255,255,.55)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);}
+const tex=new T.CanvasTexture(sp);
+let seed=5;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const mk=(n,size)=>{const geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(new Float32Array(n*3),3));geo.setAttribute('color',new T.BufferAttribute(new Float32Array(n*3),3));const p=new T.Points(geo,new T.PointsMaterial({size,map:tex,vertexColors:true,transparent:true,depthWrite:false,blending:T.AdditiveBlending}));p.frustumCulled=false;grp.add(p);return p;};
+const dir=()=>{const u=rnd()*2-1,a=rnd()*Math.PI*2,s=Math.sqrt(1-u*u);return [s*Math.cos(a),u,s*Math.sin(a)];};
+{const n=4200,p=mk(n,.2),pos=p.geometry.attributes.position.array,col=p.geometry.attributes.color.array;
+for(let i=0;i<n;i++){const d=dir(),r=Math.pow(rnd(),.5)*1.5;pos[i*3]=d[0]*r;pos[i*3+1]=d[1]*r*1.15;pos[i*3+2]=d[2]*r;const b=1-r/1.7;col[i*3]=1*b+.1;col[i*3+1]=.78*b+.08;col[i*3+2]=.09*b+.05;}}
+const ringP=[];
+RINGS.forEach((rg,k)=>{const n=Math.round(500+rg.r*170),p=mk(n,k===0?.13:.1),pos=p.geometry.attributes.position.array,col=p.geometry.attributes.color.array;
+for(let i=0;i<n;i++){const a=rnd()*Math.PI*2,jr=(rnd()-.5)*.12,jy=(rnd()-.5)*.1;pos[i*3]=Math.cos(a)*(rg.r+jr);pos[i*3+1]=jy;pos[i*3+2]=Math.sin(a)*(rg.r+jr);
+const gold=k===RINGS.length-1,c=gold?[.85,.66,.12]:(k===0?[.7,.7,.7]:[.42,.42,.42]),b=.6+.4*rnd();col[i*3]=c[0]*b;col[i*3+1]=c[1]*b;col[i*3+2]=c[2]*b;}
+p.rotation.x=.08*k;p.rotation.z=-.05*k;ringP.push(p);});
+const KN=500,ki=mk(KN,.14),kb=new Float32Array(KN*3);
+for(let i=0;i<KN;i++){const d=dir(),r=.92+.08*rnd();kb[i*3]=d[0]*r*.55;kb[i*3+1]=d[1]*r*.55;kb[i*3+2]=d[2]*r*.55;const c=ki.geometry.attributes.color.array;c[i*3]=0;c[i*3+1]=.75;c[i*3+2]=.96;}
+const SN=220,st=mk(SN,.1),su=new Float32Array(SN);for(let i=0;i<SN;i++){su[i]=rnd();const c=st.geometry.attributes.color.array;c[i*3]=.8;c[i*3+1]=.8;c[i*3+2]=.8;}
+const span=c=>{const s=document.createElement('span');if(c)s.className=c;lbl.appendChild(s);return s;};
+const Lm=span('k');Lm.textContent='The human';const Lk=span();Lk.textContent='KI';Lk.style.color='#00BFF5';
+const Lr=RINGS.map(rg=>{const s=span('r');s.textContent=rg.n;return s;});
+let yaw=0,pitch=.42,drag=null,W=1,H=1;
+box.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,yaw,pitch};box.setPointerCapture(e.pointerId);box.style.cursor='grabbing';});
+box.addEventListener('pointermove',e=>{if(!drag)return;yaw=drag.yaw+(e.clientX-drag.x)*.008;pitch=Math.max(-.2,Math.min(1.3,drag.pitch+(e.clientY-drag.y)*.006));});
+const end=()=>{drag=null;box.style.cursor='';};box.addEventListener('pointerup',end);box.addEventListener('pointercancel',end);
+const size=()=>{W=box.clientWidth;H=box.clientHeight;if(!W||!H)return;R.setSize(W,H,false);cam.aspect=W/H;const tn=Math.tan(21*Math.PI/180),dd=Math.max((cam.aspect<.9?8.3:9.4)/(tn*cam.aspect),6.4/tn);cam.position.set(0,.6,dd);cam.lookAt(0,0,0);cam.updateProjectionMatrix();};
+const ro3=new ResizeObserver(size);ro3.observe(box);size();
+const red=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const v=new T.Vector3();
+const place=(s,p,obj)=>{v.set(p[0],p[1],p[2]);if(obj){obj.updateMatrixWorld();v.applyMatrix4(obj.matrixWorld);}else v.applyMatrix4(grp.matrixWorld);v.project(cam);const hw=s.offsetWidth/2+8;s.style.left=Math.max(hw,Math.min(W-hw,(v.x+1)/2*W)).toFixed(1)+'px';s.style.top=((1-v.y)/2*H).toFixed(1)+'px';s.style.opacity=v.z<1?1:0;};
+const t0=performance.now();
+const loop=now=>{const t=red?0:(now-t0)/1000;
+grp.rotation.y=yaw+(red||drag?0:Math.sin(t*.12)*.3);grp.rotation.x=pitch;
+ringP.forEach((p,k)=>{p.rotation.y=(k%2?-1:1)*t*(.02+.01*k);});
+const a=t*.35+.6,kx=Math.cos(a)*RINGS[0].r,kz=Math.sin(a)*RINGS[0].r,ky=.0;
+const kp=ki.geometry.attributes.position.array,pul=1+(red?0:Math.sin(t*3)*.05);for(let i=0;i<KN;i++){kp[i*3]=kx+kb[i*3]*pul;kp[i*3+1]=ky+kb[i*3+1]*pul;kp[i*3+2]=kz+kb[i*3+2]*pul;}ki.geometry.attributes.position.needsUpdate=true;
+const sp2=st.geometry.attributes.position.array;for(let i=0;i<SN;i++){const u=(su[i]+t*.25)%1,back=i%2,uu=back?1-u:u,off=Math.sin(Math.PI*uu)*.35;sp2[i*3]=kx*uu+(su[(i+7)%SN]-.5)*off;sp2[i*3+1]=ky+Math.sin(Math.PI*uu)*.5+(su[(i+13)%SN]-.5)*off;sp2[i*3+2]=kz*uu+(su[(i+3)%SN]-.5)*off;}st.geometry.attributes.position.needsUpdate=true;
+grp.updateMatrixWorld();
+place(Lm,[0,2.1,0]);place(Lk,[kx,ky+.95,kz]);
+RINGS.forEach((rg,k)=>{const an=.55+k*.07;Lr[k].style.display=W<560?'none':'';place(Lr[k],[Math.cos(an)*rg.r,.15,Math.sin(an)*rg.r]);});
+R.render(sc,cam);requestAnimationFrame(loop);};
+requestAnimationFrame(loop);box.classList.add('ok');};
+try{if(window.THREE)init3D();}catch(err){}
+}
+</script>
+</body>
+</html>

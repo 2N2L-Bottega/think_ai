@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+
+<html lang="pt">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Como pensa a IA 03</title>
+<link rel="alternate" hreflang="de" href="../kapitel3.html"><link rel="alternate" hreflang="en" href="../en/kapitel3.html"><link rel="alternate" hreflang="it" href="../it/kapitel3.html"><link rel="alternate" hreflang="pt" href="../pt/kapitel3.html">
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800&amp;display=swap" rel="stylesheet"/>
+<style>
+/* VOICE everyday learning, 2N2L studio: sachlich, klar, ein Gedanke pro Kapitel
+   IDEA ein Gebirge aus Fehlern, das Modell als Kugel, die bergab tastet
+   PICTURE Punktwolkenlandschaft mit zwei Tälern, Spur und Gradientenpfeil, daneben die Fehlerkurve
+   COLOUR Weiß, Schwarz, Gelb FFC617 als Balken und Ergebnis, Cyan 00BFF5 für positive Gewichte
+   TYPE Avenir Next (Fallback Nunito Sans), Versaltitel; Anton für die Kapitelfolie
+   LAYOUT Titel quer oben, Bild volle Breite, Regler darunter; Telefon: Titel, Bild, Regler */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0d0d);--ink:light-dark(#000000,#f2f2f2);--mute:light-dark(#5b5b5b,#a8a8a8);--rule:light-dark(#e2e2e2,#2a2a2a);--panel:light-dark(#f6f6f6,#171717);--y:#FFC617;--c:#00BFF5;--neg:light-dark(#000000,#f2f2f2)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Avenir Next","Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+.bar{height:14px;background:var(--y)}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2{font-weight:800;text-transform:uppercase;letter-spacing:-.01em;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,52px)}
+h2{font-size:clamp(22px,3vw,30px);margin-bottom:14px}
+.series{font-weight:800;font-size:15px;text-transform:uppercase;margin:0 0 10px;color:var(--mute)}
+.lede{font-size:17px;max-width:62ch;margin:14px 0 0}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end}
+.cap{background:var(--c);color:#fff;padding:14px 22px 10px;font-family:Anton,Impact,sans-serif;font-size:clamp(34px,5vw,56px);line-height:1}
+.cap small{display:block;font-family:"Avenir Next","Nunito Sans",sans-serif;font-weight:800;font-size:13px;letter-spacing:.02em;margin-bottom:4px}
+.stage{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:20px;margin-top:28px}
+.fig{position:relative;min-height:360px;border:1px solid var(--rule);background:var(--bg)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig3d{min-height:440px;background:#050505;border:0;overflow:hidden;touch-action:pan-y;cursor:grab}
+.fig3d>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.fig3d.ok>svg{display:none}
+.lbl{position:absolute;inset:0;pointer-events:none}
+.lbl span{position:absolute;transform:translate(-50%,-50%);color:#fff;font-weight:700;font-size:14px;white-space:nowrap;text-shadow:0 0 6px #000,0 0 2px #000}
+.lbl span.k{font-size:16px;font-weight:800;color:#FFC617}
+.drag{position:absolute;left:14px;bottom:12px;color:#9a9a9a;font-size:13px;pointer-events:none}
+.fig3d:not(.ok) .drag{display:none}
+.side{display:grid;grid-template-rows:auto minmax(0,1fr);gap:20px}
+.out{background:var(--y);color:#000;padding:18px 22px}
+.out .q{font-weight:800;text-transform:uppercase;font-size:14px}
+.out .v{font-family:Anton,Impact,sans-serif;font-size:clamp(56px,8vw,88px);line-height:1;margin-top:6px}
+.out .a{font-weight:600;font-size:16px}
+.curve{min-height:220px}
+svg text{font-family:"Avenir Next","Nunito Sans",sans-serif;font-size:14px;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.flow{stroke-dasharray:3 9;animation:fl 1.4s linear infinite}
+@keyframes fl{to{stroke-dashoffset:-24}}
+@media (prefers-reduced-motion:reduce){.flow{animation:none}}
+.ctrl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:20px}
+.pn{background:var(--panel);padding:16px 18px}
+.pn h3{margin:0 0 10px;font-size:14px;font-weight:800;text-transform:uppercase}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 4.2em;gap:10px;align-items:center;margin:6px 0}
+.row label{font-size:15px;font-weight:600}
+.row output{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.row input{grid-column:1/-1;width:100%}
+input[type=range]{appearance:none;height:44px;background:transparent;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:var(--ink)}
+input[type=range]::-moz-range-track{height:4px;background:var(--ink)}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:22px;height:22px;border-radius:50%;background:var(--y);border:2px solid #000;margin-top:-9px}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--y);border:2px solid #000}
+input[type=range]:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+button{font:inherit;font-weight:600;font-size:15px;min-height:44px;padding:8px 14px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{background:var(--panel)}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+.hint{font-size:14px;color:var(--mute);margin:10px 0 0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.merk{font-weight:800;font-size:clamp(22px,2.6vw,30px);line-height:1.2;text-transform:uppercase;margin:0}
+blockquote{margin:0;border-left:6px solid var(--c);padding:4px 0 4px 18px}
+blockquote p{font-size:20px;line-height:1.35;margin:0}
+blockquote .de{font-size:16px;color:var(--mute);margin-top:8px}
+cite{display:block;font-style:normal;font-size:14px;margin-top:10px;color:var(--mute)}
+.lvl{border-top:2px solid var(--ink)}
+details{border-bottom:1px solid var(--rule);padding:6px 0}
+summary{cursor:pointer;font-weight:800;text-transform:uppercase;font-size:16px;padding:12px 0;min-height:44px;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::after{content:"+";font-size:22px;line-height:1}
+details[open] summary::after{content:"−"}
+summary span{font-weight:600;text-transform:none;color:var(--mute);font-size:14px}
+.math{font-family:"Cambria Math","Latin Modern Math",Georgia,serif;font-size:clamp(18px,2.2vw,24px);overflow-x:auto;padding:10px 0;white-space:nowrap}
+.math b{color:var(--c);font-weight:400}
+.math i{font-style:italic}
+.live{font-variant-numeric:tabular-nums;font-size:15px;overflow-x:auto;white-space:nowrap;padding:8px 12px;background:var(--panel)}
+.time{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:8px}
+.time div{border-top:6px solid var(--ink);padding-top:10px}
+.time .yr{font-family:Anton,Impact,sans-serif;font-size:34px;line-height:1}
+.time p{margin:6px 0 0;font-size:15px}
+.human{background:var(--y);color:#000}
+.human cite,.human p{color:#000}
+.human blockquote p{font-size:18px}
+.idx{width:100%;border-collapse:collapse;font-size:16px}
+.idx th{text-align:left;font-size:13px;text-transform:uppercase;border-bottom:2px solid var(--ink);padding:8px 10px 8px 0}
+.idx td{border-bottom:1px solid var(--rule);padding:10px 10px 10px 0;vertical-align:top}
+.idx td:first-child{font-weight:800;white-space:nowrap}
+.idx tr.on td{background:var(--y);color:#000}
+.idx tr.on td:first-child{padding-left:8px}
+.next{background:var(--c);color:#fff}
+.idx a{color:inherit}
+.next h2{margin:0}
+.next p{margin:8px 0 0;max-width:62ch}
+.src{font-size:14px;color:var(--mute)}
+.src a{color:inherit}
+@media (max-width:860px){.stage{grid-template-columns:minmax(0,1fr)}.side{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);grid-template-rows:auto}.ctrl{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ctrl .pn:last-child{grid-column:1/-1}}
+@media (max-width:600px){.idx thead{display:none}.idx tr{display:grid;padding:8px 0;border-bottom:1px solid var(--rule)}.idx td{border:0;padding:2px 8px}.idx td:not(:first-child)::before{content:attr(data-l) ": ";font-weight:800}.top{grid-template-columns:minmax(0,1fr)}.cap{justify-self:start}.side{grid-template-columns:minmax(0,1fr)}.ctrl,.two,.time{grid-template-columns:minmax(0,1fr)}.ctrl .pn:last-child{grid-column:auto}.fig{min-height:300px}.fig3d{min-height:380px}}
+.no3d{position:absolute;inset:0;display:flex;align-items:center;padding:24px;color:#ccc}
+.fig3d.ok .no3d{display:none}
+.idx a{color:inherit}
+.lang{display:flex;justify-content:flex-end;gap:8px;padding:10px max(5vw,16px) 0}.lang a{display:flex;align-items:center;gap:6px;min-height:44px;padding:6px 8px;border:2px solid transparent;color:var(--ink);text-decoration:none;font-weight:800;font-size:13px;text-transform:uppercase}.lang a svg{width:30px;height:20px;display:block;box-shadow:0 0 0 1px var(--rule)}.lang a[aria-current=page]{border-color:var(--ink)}.lang a:hover{background:var(--panel)}.lang a:focus-visible{outline:3px solid var(--c);outline-offset:2px}@media (max-width:600px){.lang a span{display:none}}
+</style>
+</head>
+<body>
+<div class="bar"></div>
+<nav class="lang" aria-label="Sprache · Language · Lingua · Língua"><a href="../kapitel3.html" hreflang="de" lang="de" aria-label="Deutsch"><svg viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#000"/><rect y="6.67" width="30" height="6.67" fill="#DD0000"/><rect y="13.33" width="30" height="6.67" fill="#FFCE00"/></svg><span>de</span></a><a href="../en/kapitel3.html" hreflang="en" lang="en" aria-label="English"><svg viewBox="0 0 60 40" aria-hidden="true"><clipPath id="ukc"><rect width="60" height="40"/></clipPath><g clip-path="url(#ukc)"><rect width="60" height="40" fill="#012169"/><path d="M0,0 60,40M60,0 0,40" stroke="#fff" stroke-width="8"/><path d="M0,0 60,40M60,0 0,40" stroke="#C8102E" stroke-width="3"/><path d="M30,0V40M0,20H60" stroke="#fff" stroke-width="12"/><path d="M30,0V40M0,20H60" stroke="#C8102E" stroke-width="7"/></g></svg><span>en</span></a><a href="../it/kapitel3.html" hreflang="it" lang="it" aria-label="Italiano"><svg viewBox="0 0 30 20" aria-hidden="true"><rect width="10" height="20" fill="#009246"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#CE2B37"/></svg><span>it</span></a><a href="../pt/kapitel3.html" hreflang="pt" lang="pt" aria-label="Português" aria-current="page"><svg viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#FF0000"/><rect width="12" height="20" fill="#006600"/><circle cx="12" cy="10" r="4.2" fill="#FFCC00" stroke="#fff" stroke-width=".6"/><circle cx="12" cy="10" r="2.4" fill="#FF0000"/></svg><span>pt</span></a></nav>
+<header class="band">
+<div class="wrap">
+<div class="top">
+<div>
+<p class="series"><a href="index.html" style="color:inherit">Como pensa a IA · e onde fica o humano</a></p>
+<h1>Aprender:<br/>a descer por uma serra de erros</h1>
+<p class="lede">No capítulo 2 lemos os pesos diretamente. Uma IA não consegue fazer isso. Está na montanha como de olhos vendados, sente apenas a inclinação debaixo dos pés e dá um pequeno passo para baixo. Depois outro. Milhões de vezes. <b>A altitude é o erro, o lugar são os pesos.</b></p>
+</div>
+<div class="cap"><small>CAPÍTULO</small>3 / 7</div>
+</div>
+<div class="stage">
+<div aria-label="Nuvem de pontos espacial de uma paisagem de erro com dois vales; uma esfera amarela, o modelo, desce passo a passo e deixa um rasto" class="fig fig3d" id="netBox" role="img"><div class="lbl" id="lbl"></div><div class="drag">Arrasta para rodar</div><div class="no3d">A vista espacial precisa de WebGL. A curva do erro à direita mostra a evolução da aprendizagem.</div></div>
+<div class="side">
+<div aria-live="polite" class="out">
+<div class="q">Erro L do modelo</div>
+<div class="v" id="outV">0,98</div>
+<div class="a" id="outA">Passo 0 · ainda nada aprendido</div>
+</div>
+<div aria-label="Erro ao longo dos passos" class="fig curve" id="curBox" role="img"><svg id="cur"></svg></div>
+</div>
+</div>
+<div class="ctrl">
+<div class="pn">
+<h3>Taxa de aprendizagem <span style="text-transform:none">η</span> · tamanho do passo</h3>
+<div class="row"><label for="eta">Taxa de aprendizagem</label><output id="etao"></output><input id="eta" max="2.4" min="0.02" step="0.02" type="range" value="0.6"/></div>
+<p class="hint">Pequena: segura mas lenta. Grande: rápida, mas o modelo salta para lá do vale e nunca sossega.</p>
+</div>
+<div class="pn">
+<h3>Aprender</h3>
+<div class="seg">
+<button id="bStep">Um passo</button>
+<button aria-pressed="false" id="bRun">Correr</button>
+<button id="bBack">Pentimento: voltar atrás</button>
+</div>
+<p class="hint">A máquina nunca sobe por vontade própria. Só pode voltar atrás quem deixou um caminho para trás: é o botão Pentimento.</p>
+</div>
+<div class="pn">
+<h3>Ponto de partida</h3>
+<div class="seg" id="starts"></div>
+<p class="hint">A partir da encosta oeste, o modelo cai no vale lateral e julga que chegou ao destino.</p>
+</div>
+</div>
+</div>
+</header>
+<section class="band" style="border-top:1px solid var(--rule)">
+<div class="wrap two">
+<div>
+<h2>A ideia chave</h2>
+<p class="merk">Aprender é errar um pouco mil vezes, e de cada vez um pouco menos.</p>
+</div>
+<div>
+<h2>A citação</h2>
+<blockquote>
+<p>„repeatedly adjusts the weights of the connections in the network“</p>
+<p class="de">O procedimento ajusta repetidamente os pesos das ligações na rede.</p>
+<cite>David Rumelhart, Geoffrey Hinton, Ronald Williams, «Learning representations by back-propagating errors», Nature, outubro de 1986</cite>
+</blockquote>
+</div>
+</div>
+</section>
+<section class="band human">
+<div class="wrap two">
+<div>
+<h2>O ser humano no centro</h2>
+<p class="merk">O que delegamos atrofia.</p>
+<cite>Marco Iannelli, tese da atrofia muscular, Vectorworks Education Days, 2026</cite>
+<p class="merk" style="font-size:clamp(18px,2vw,22px);margin-top:22px">«Como uma boa massa de pizza, também o pensamento tem de levedar.»</p>
+<cite>Marco Iannelli sobre Pentimento, 2026</cite>
+</div>
+<div>
+<p>A máquina não aprende por intuição, mas por repetição: milhões de pequenas correções, nenhuma pode ser saltada. Com o ser humano não é diferente. Quem entrega cada passo à máquina chega mais depressa ao destino, mas não aprende o caminho. O músculo que deixa de suportar peso definha.</p>
+<p>E há uma diferença que a montanha acima torna visível. A descida do gradiente conhece uma só direção: para baixo, o mais depressa possível. Não consegue reconhecer o seu vale lateral como um erro. O ser humano pode voltar atrás, rejeitar, fazer um desvio, dormir sobre o assunto. No pentimento, por baixo do quadro acabado, transparece a versão rejeitada. Estes passos atrás não são um defeito do processo. São o processo.</p>
+</div>
+</div>
+</section>
+<section class="band">
+<div class="wrap lvl">
+<details open="">
+<summary>Nível 1 · Em palavras <span>para todos</span></summary>
+<p>Um modelo começa com pesos aleatórios e comete, por isso, muitos erros. Mede-se o quanto erra: é a altitude na montanha. Depois verifica-se em que direção se desce e deslocam-se todos os pesos um pouco nessa direção. Depois mede-se outra vez. É tudo. Só que não se repete dez vezes, mas durante semanas em milhares de chips, com biliões de palavras.</p>
+</details>
+<details>
+<summary>Nível 2 · A fórmula <span>com os teus valores</span></summary>
+<div class="math"><b>θ</b> ← <b>θ</b> − <i>η</i> · ∇<i>L</i>(<b>θ</b>)</div>
+<div class="live" id="live1"></div>
+<div class="live" id="live2" style="margin-top:6px"></div>
+<p><b>θ</b> são os pesos, aqui só dois, para os poder mostrar como lugar na montanha. ∇<i>L</i> é o gradiente: a seta que aponta para cima. O sinal menos inverte-a. A taxa de aprendizagem <i>η</i> decide até onde se segue.</p>
+</details>
+<details>
+<summary>Nível 3 · Para estudantes <span>Retropropagação, vales laterais, altas dimensões</span></summary>
+<p><b>Retropropagação.</b> Com milhares de milhões de pesos seria incomportável medir cada inclinação individualmente. A regra da cadeia permite distribuir o erro para trás, da saída através de todas as camadas, e calcular assim o gradiente completo numa única passagem para trás. É o núcleo do artigo de 1986.</p>
+<p><b>Estocástico.</b> O erro nunca é calculado sobre todos os dados de uma vez, mas sobre pequenos lotes de exemplos. O caminho fica assim trémulo, mas barato, e o tremor até ajuda a sair de vales laterais pouco profundos.</p>
+<p><b>Vales laterais e selas.</b> Na imagem acima há mínimos locais verdadeiros. Em espaços com milhares de milhões de dimensões, porém, um ponto que sobe em todas as direções é raro. Mais frequentes são os pontos de sela: a subir nalgumas direções, a descer noutras. Métodos com embalo, como Momentum ou Adam, rolam por cima desses planaltos.</p>
+<p><b>A taxa de aprendizagem</b> é um dos reguladores mais importantes de todos. Na prática, começa-se muitas vezes maior e reduz-se ao longo do treino: primeiro grosso, depois fino. Um escultor não trabalha de outra forma.</p>
+</details>
+</div>
+</section>
+<section class="band" style="padding-top:0">
+<div class="wrap">
+<h2>De onde vem</h2>
+<div class="time">
+<div><div class="yr">1847</div><p>A 18 de outubro, Augustin Louis Cauchy apresenta à Academia das Ciências de Paris um método geral para resolver sistemas de equações: passo a passo na direção da descida mais íngreme.</p></div>
+<div><div class="yr">1986</div><p>Rumelhart, Hinton e Williams mostram na Nature como a retropropagação treina redes com camadas ocultas. Os neurónios ocultos aprendem assim características próprias da tarefa.</p></div>
+<div><div class="yr">hoje</div><p>A descida estocástica do gradiente e as suas variantes são a base do treino de quase todas as redes profundas. A ideia tem 179 anos.</p></div>
+</div>
+</div>
+</section>
+<section class="band" style="padding-top:0">
+<div class="wrap">
+<h2>O caminho em sete passos</h2>
+<table class="idx">
+<thead><tr><th>Capítulo</th><th>A máquina</th><th>O ser humano</th></tr></thead>
+<tbody>
+<tr><td><a href="index.html">Prólogo</a></td><td>gira à volta do núcleo</td><td>«Only those who steer make it real.»</td></tr>
+<tr><td><a href="kapitel1.html">1 O neurónio</a></td><td>pesa números</td><td>«Nenhum automatismo.»</td></tr>
+<tr><td><a href="kapitel2.html">2 A rede</a></td><td>liga milhares de milhões de balanças</td><td>«The process is a network, not a line.»</td></tr>
+<tr class="on"><td>3 Aprender</td><td>desce às apalpadelas, passo a passo</td><td>Atrofia muscular: quem delega o pensamento desaprende a pensar.</td></tr>
+<tr><td><a href="kapitel4.html">4 Do tijolo à palavra</a></td><td>decompõe a língua, oferece mil possibilidades</td><td>O dialeto como sinal de humanidade. «Authorship is the refusal.»</td></tr>
+<tr><td><a href="kapitel5.html">5 Attention</a></td><td>distribui a atenção</td><td>«Stop being illuminated by your phone.»</td></tr>
+<tr><td><a href="kapitel6.html">6 Escala</a></td><td>fica mais rápida e maior</td><td>«A velocidade é possível, se for guiada.»</td></tr>
+<tr><td><a href="kapitel7.html">7 O ser humano</a></td><td>nunca esteve viva</td><td>O ser humano carrega a máquina. Tutto torna.</td></tr>
+<tr><td><a href="epilog.html">Epílogo</a></td><td>consome eletricidade e água</td><td>Uma vela, e alguém que a acende.</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="band next">
+<div class="wrap">
+<h2><a href="kapitel4.html" style="color:inherit">Capítulo 4 · Do tijolo à palavra →</a></h2>
+<p>Antes de uma IA de linguagem poder aprender, tem de transformar a língua em números. Decompõe cada frase em tijolos que não são nem letras nem palavras. E é precisamente aí, no dialeto, que tropeça.</p>
+</div>
+</section>
+<footer class="band">
+<div class="wrap src">
+<p>Fontes: D. Rumelhart, G. Hinton, R. Williams, <a href="https://doi.org/10.1038/323533a0">Learning representations by back-propagating errors</a>, Nature 323 (1986) · C. Lemaréchal, <a href="https://ems.press/books/dms/251/4938">Cauchy and the Gradient Method</a>, Documenta Mathematica (2012) · Wikipedia, <a href="https://en.wikipedia.org/wiki/Gradient_descent">Gradient descent</a>. A paisagem acima é um exemplo construído com dois pesos.</p>
+<p>Como pensa a IA · Marco Iannelli · 2N2L · www.2n2l.de</p>
+</div>
+</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const Lf=(x,y)=>0.9+0.035*(x*x+y*y)-0.85*Math.exp(-((x-1.3)**2+(y-0.9)**2)/1.1)-0.45*Math.exp(-((x+1.4)**2+(y+1.1)**2)/0.45)+0.06*Math.sin(2.2*x)*Math.cos(1.8*y);
+const gr=(x,y,h=1e-3)=>[(Lf(x+h,y)-Lf(x-h,y))/(2*h),(Lf(x,y+h)-Lf(x,y-h))/(2*h)];
+const STARTS=[{n:'Encosta norte',p:[-2.6,2.4]},{n:'Encosta oeste',p:[-2.8,0]},{n:'Encosta sudeste',p:[2.6,-2.4]},{n:'Aleatório',p:null}];
+const S={x:-2.6,y:2.4,eta:.6,run:false,hist:[[-2.6,2.4]],timer:null};
+const f=(v,d=2)=>v.toFixed(d).replace('.',',').replace('-','−');
+const cl=v=>Math.max(-3,Math.min(3,v));
+document.getElementById('starts').innerHTML=STARTS.map((s,i)=>`<button data-s="${i}" aria-pressed="${i===0}">${s.n}</button>`).join('');
+const cur=document.getElementById('cur');
+const drawCur=()=>{const W=cur.clientWidth,H=cur.clientHeight;if(!W||!H)return;const L=34,R=12,T=14,B=30,hs=S.hist,n=Math.max(10,hs.length-1);
+const X=i=>L+i/n*(W-L-R),Y=v=>T+(1-v/1.2)*(H-T-B);let p='';hs.forEach((h,i)=>{p+=(i?'L':'M')+X(i).toFixed(1)+' '+Y(Lf(h[0],h[1])).toFixed(1);});
+let g=`<line x1="${L}" y1="${Y(0)}" x2="${W-R}" y2="${Y(0)}" stroke="var(--rule)"/><line x1="${L}" y1="${Y(.134)}" x2="${W-R}" y2="${Y(.134)}" stroke="var(--c)" stroke-dasharray="3 4"/><text x="${W-R}" y="${Y(.134)-6}" text-anchor="end" style="font-size:13px">vale mais profundo</text>`;
+[0,.4,.8,1.2].forEach(t=>{g+=`<text x="${L-8}" y="${Y(t)+5}" text-anchor="end" style="font-size:13px">${f(t,1)}</text>`;});
+g+=`<text x="${L}" y="${H-8}" style="font-size:13px">Passos →</text><path d="${p}" fill="none" stroke="var(--ink)" stroke-width="2.5"/>`;
+const last=hs[hs.length-1];g+=`<circle cx="${X(hs.length-1)}" cy="${Y(Lf(last[0],last[1]))}" r="6" fill="var(--y)" stroke="#000" stroke-width="2"/>`;cur.innerHTML=g;};
+const upd=()=>{const l=Lf(S.x,S.y),[gx,gy]=gr(S.x,S.y),gn=Math.hypot(gx,gy),n=S.hist.length-1;
+document.getElementById('outV').textContent=f(l);
+let st=n===0?'ainda nada aprendido':gn<.004?(l<.2?'chegou ao vale mais profundo':'preso no vale lateral'):S.eta>1.1?'salta para trás e para a frente':'lernt';
+document.getElementById('outA').textContent=`Passo ${n} · ${st}`;
+document.getElementById('etao').textContent=f(S.eta);
+document.getElementById('live1').textContent=`θ = (${f(S.x)}, ${f(S.y)})   ∇L = (${f(gx,3)}, ${f(gy,3)})   η = ${f(S.eta)}`;
+document.getElementById('live2').textContent=`θ novo = (${f(S.x)} − ${f(S.eta)}·${f(gx,3)}, ${f(S.y)} − ${f(S.eta)}·${f(gy,3)}) = (${f(cl(S.x-S.eta*gx))}, ${f(cl(S.y-S.eta*gy))})`;
+drawCur();if(G)G.refresh();};
+const step=()=>{const [gx,gy]=gr(S.x,S.y);S.x=cl(S.x-S.eta*gx);S.y=cl(S.y-S.eta*gy);S.hist.push([S.x,S.y]);if(S.hist.length>400)S.hist.shift();upd();
+if(S.run&&Math.hypot(gx,gy)<.002&&S.eta<=1.1)toggle(false);};
+const bRun=document.getElementById('bRun');
+const toggle=on=>{S.run=on;bRun.setAttribute('aria-pressed',String(on));bRun.textContent=on?'Parar':'Correr';clearInterval(S.timer);if(on)S.timer=setInterval(step,140);};
+document.getElementById('bStep').addEventListener('click',()=>{toggle(false);step();});
+bRun.addEventListener('click',()=>toggle(!S.run));
+document.getElementById('bBack').addEventListener('click',()=>{toggle(false);if(S.hist.length>1){S.hist.pop();const h=S.hist[S.hist.length-1];S.x=h[0];S.y=h[1];upd();}});
+document.getElementById('eta').addEventListener('input',e=>{S.eta=+e.target.value;upd();});
+document.getElementById('starts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;toggle(false);const s=STARTS[+b.dataset.s],p=s.p||[Math.random()*5.6-2.8,Math.random()*5.6-2.8];S.x=p[0];S.y=p[1];S.hist=[[S.x,S.y]];document.querySelectorAll('#starts button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));upd();});
+document.querySelectorAll('.idx tbody tr').forEach(tr=>{['Capítulo','Máquina','Humano'].forEach((l,i)=>{if(tr.cells[i])tr.cells[i].dataset.l=l;});});
+let G=null;
+const init3D=()=>{
+const T=THREE,box=document.getElementById('netBox'),lbl=document.getElementById('lbl');
+const cv=document.createElement('canvas');box.insertBefore(cv,box.firstChild);
+const R=new T.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+const sc=new T.Scene();sc.background=new T.Color(0x050505);sc.fog=new T.FogExp2(0x050505,.028);
+const cam=new T.PerspectiveCamera(40,1,.1,100);const grp=new T.Group();sc.add(grp);
+const sp=document.createElement('canvas');sp.width=sp.height=64;
+{const x=sp.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.35,'rgba(255,255,255,.55)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);}
+const tex=new T.CanvasTexture(sp);
+let seed=9;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const mk=(n,size)=>{const geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(new Float32Array(n*3),3));geo.setAttribute('color',new T.BufferAttribute(new Float32Array(n*3),3));const p=new T.Points(geo,new T.PointsMaterial({size,map:tex,vertexColors:true,transparent:true,depthWrite:false,blending:T.AdditiveBlending}));p.frustumCulled=false;grp.add(p);return p;};
+const SC=2.2,HY=4.2,Y0=-2.3;const P=(x,y,l)=>[x*SC,Y0+l*HY,y*SC];
+{const G2=110,n=G2*G2,p=mk(n,.15),pa=p.geometry.attributes.position.array,ca=p.geometry.attributes.color.array;let q=0;
+for(let i=0;i<G2;i++)for(let j=0;j<G2;j++){const x=-3+6*i/(G2-1)+(rnd()-.5)*.03,y=-3+6*j/(G2-1)+(rnd()-.5)*.03,l=Lf(x,y),w=P(x,y,l);pa[q*3]=w[0];pa[q*3+1]=w[1];pa[q*3+2]=w[2];
+const low=Math.max(0,Math.min(1,(1.1-l)/1)),iso=(l*12)%1<.12?1:0,b=.32+.45*iso;
+ca[q*3]=b*(1-low)+low*0*b;ca[q*3+1]=b*(1-low)+low*.75*(b+.25);ca[q*3+2]=b*(1-low)+low*.96*(b+.25);q++;}}
+const BN=420,ball=mk(BN,.17),bb=new Float32Array(BN*3);
+for(let i=0;i<BN;i++){const u=rnd()*2-1,a=rnd()*Math.PI*2,s=Math.sqrt(1-u*u),r=.85+.15*rnd();bb[i*3]=s*Math.cos(a)*r*.32;bb[i*3+1]=u*r*.32;bb[i*3+2]=s*Math.sin(a)*r*.32;const c=ball.geometry.attributes.color.array;c[i*3]=1;c[i*3+1]=.78;c[i*3+2]=.09;}
+const TN=1600,trail=mk(TN,.12);
+const AN=60,arr=mk(AN,.12),au=new Float32Array(AN);for(let i=0;i<AN;i++){au[i]=rnd();const c=arr.geometry.attributes.color.array;c[i*3]=0;c[i*3+1]=.75;c[i*3+2]=.96;}
+const span=c=>{const s=document.createElement('span');if(c)s.className=c;lbl.appendChild(s);return s;};
+const Lb=span('k'),Lg=span(),Ll=span();Lg.textContent='vale mais profundo';Lg.style.color='#00BFF5';Ll.textContent='vale lateral';Ll.style.color='#bdbdbd';
+const refresh=()=>{const ta=trail.geometry.attributes,hs=S.hist,m=hs.length;
+for(let i=0;i<TN;i++){const seg=i%Math.max(1,m-1),u=(i/TN*7)%1;let x,y;if(m<2){x=S.x;y=S.y;}else{const a=hs[seg],b=hs[seg+1];x=a[0]+(b[0]-a[0])*u;y=a[1]+(b[1]-a[1])*u;}
+const w=P(x,y,Lf(x,y)+.04);ta.position.array[i*3]=w[0];ta.position.array[i*3+1]=w[1];ta.position.array[i*3+2]=w[2];const age=m<2?0:(seg+1)/(m-1),c=m<2?0:.25+.75*age;ta.color.array[i*3]=c;ta.color.array[i*3+1]=c*.72;ta.color.array[i*3+2]=c*.1;}
+ta.position.needsUpdate=ta.color.needsUpdate=true;};
+let yaw=-.6,pitch=.5,drag=null,W=1,H=1;
+box.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,yaw,pitch};box.setPointerCapture(e.pointerId);box.style.cursor='grabbing';});
+box.addEventListener('pointermove',e=>{if(!drag)return;yaw=drag.yaw+(e.clientX-drag.x)*.008;pitch=Math.max(.05,Math.min(1.3,drag.pitch+(e.clientY-drag.y)*.006));});
+const end=()=>{drag=null;box.style.cursor='';};box.addEventListener('pointerup',end);box.addEventListener('pointercancel',end);
+const size=()=>{W=box.clientWidth;H=box.clientHeight;if(!W||!H)return;R.setSize(W,H,false);cam.aspect=W/H;const tn=Math.tan(20*Math.PI/180),dd=Math.max(9.6/(tn*cam.aspect),6.4/tn);cam.position.set(0,1.2,dd);cam.lookAt(0,-.2,0);cam.updateProjectionMatrix();};
+const ro3=new ResizeObserver(size);ro3.observe(box);size();
+const red=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const v=new T.Vector3();
+const place=(s,p)=>{v.set(p[0],p[1],p[2]).applyMatrix4(grp.matrixWorld).project(cam);const hw=s.offsetWidth/2+8;s.style.left=Math.max(hw,Math.min(W-hw,(v.x+1)/2*W)).toFixed(1)+'px';s.style.top=((1-v.y)/2*H).toFixed(1)+'px';};
+let bx=S.x,by=S.y;const t0=performance.now();let prev=t0;
+const loop=now=>{const t=red?0:(now-t0)/1000,dt=Math.min(.05,(now-prev)/1000);prev=now;
+bx+=red?(S.x-bx):(S.x-bx)*Math.min(1,dt*10);by+=red?(S.y-by):(S.y-by)*Math.min(1,dt*10);
+grp.rotation.y=yaw+(red||drag?0:Math.sin(t*.12)*.25);grp.rotation.x=pitch;
+const c=P(bx,by,Lf(bx,by)),pul=1+(red?0:Math.sin(t*4)*.05),bp=ball.geometry.attributes.position.array;
+for(let i=0;i<BN;i++){bp[i*3]=c[0]+bb[i*3]*pul;bp[i*3+1]=c[1]+.3+bb[i*3+1]*pul;bp[i*3+2]=c[2]+bb[i*3+2]*pul;}ball.geometry.attributes.position.needsUpdate=true;
+const [gx,gy]=gr(bx,by),gn=Math.hypot(gx,gy)||1,dx=-gx/gn,dy=-gy/gn,len=Math.min(1.6,.4+gn*3),ap=arr.geometry.attributes.position.array,ac=arr.geometry.attributes.color.array;
+for(let i=0;i<AN;i++){const u=(au[i]+t*.8)%1,x=bx+dx*u*len,y=by+dy*u*len,w=P(x,y,Lf(x,y)+.12);ap[i*3]=w[0];ap[i*3+1]=w[1];ap[i*3+2]=w[2];const on=gn>.004?(1-u):0;ac[i*3]=0;ac[i*3+1]=.75*on;ac[i*3+2]=.96*on;}
+arr.geometry.attributes.position.needsUpdate=arr.geometry.attributes.color.needsUpdate=true;
+grp.updateMatrixWorld();
+Lb.textContent='Modelo · L = '+f(Lf(S.x,S.y));place(Lb,[c[0],c[1]+1.1,c[2]]);place(Lg,P(1.24,.88,Lf(1.24,.88)-.25));place(Ll,P(-1.37,-1.06,Lf(-1.37,-1.06)-.25));
+R.render(sc,cam);requestAnimationFrame(loop);};
+refresh();requestAnimationFrame(loop);box.classList.add('ok');return {refresh};};
+try{if(window.THREE)G=init3D();}catch(err){G=null;}
+const ro1=new ResizeObserver(drawCur);ro1.observe(cur);
+upd();
+}
+</script>
+</body>
+</html>

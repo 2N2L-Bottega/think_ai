@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+
+<html lang="pt">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Como pensa a IA 01</title>
+<link rel="alternate" hreflang="de" href="../kapitel1.html"><link rel="alternate" hreflang="en" href="../en/kapitel1.html"><link rel="alternate" hreflang="it" href="../it/kapitel1.html"><link rel="alternate" hreflang="pt" href="../pt/kapitel1.html">
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800&amp;display=swap" rel="stylesheet"/>
+<style>
+/* VOICE everyday learning, 2N2L studio: sachlich, klar, ein Gedanke pro Kapitel
+   IDEA eine Waage: das Neuron wiegt Belege ab und kippt in eine Entscheidung
+   PICTURE das Neuron als live Schaltbild, Leitungen dick nach Gewicht, daneben die Kippkurve
+   COLOUR Weiß, Schwarz, Gelb FFC617 als Balken und Ergebnis, Cyan 00BFF5 für positive Gewichte
+   TYPE Avenir Next (Fallback Nunito Sans), Versaltitel; Anton für die Kapitelfolie
+   LAYOUT Titel quer oben, Bild volle Breite, Regler darunter; Telefon: Titel, Bild, Regler */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0d0d);--ink:light-dark(#000000,#f2f2f2);--mute:light-dark(#5b5b5b,#a8a8a8);--rule:light-dark(#e2e2e2,#2a2a2a);--panel:light-dark(#f6f6f6,#171717);--y:#FFC617;--c:#00BFF5;--neg:light-dark(#000000,#f2f2f2)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Avenir Next","Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+.bar{height:14px;background:var(--y)}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2{font-weight:800;text-transform:uppercase;letter-spacing:-.01em;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,52px)}
+h2{font-size:clamp(22px,3vw,30px);margin-bottom:14px}
+.series{font-weight:800;font-size:15px;text-transform:uppercase;margin:0 0 10px;color:var(--mute)}
+.lede{font-size:17px;max-width:62ch;margin:14px 0 0}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end}
+.cap{background:var(--c);color:#fff;padding:14px 22px 10px;font-family:Anton,Impact,sans-serif;font-size:clamp(34px,5vw,56px);line-height:1}
+.cap small{display:block;font-family:"Avenir Next","Nunito Sans",sans-serif;font-weight:800;font-size:13px;letter-spacing:.02em;margin-bottom:4px}
+.stage{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:20px;margin-top:28px}
+.fig{position:relative;min-height:360px;border:1px solid var(--rule);background:var(--bg)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig3d{min-height:440px;background:#050505;border:0;overflow:hidden;touch-action:pan-y;cursor:grab}
+.fig3d>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.fig3d.ok>svg{display:none}
+.lbl{position:absolute;inset:0;pointer-events:none}
+.lbl span{position:absolute;transform:translate(-50%,-50%);color:#fff;font-weight:700;font-size:14px;white-space:nowrap;text-shadow:0 0 6px #000,0 0 2px #000}
+.lbl span.k{font-size:16px;font-weight:800;color:#FFC617}
+.drag{position:absolute;left:14px;bottom:12px;color:#9a9a9a;font-size:13px;pointer-events:none}
+.fig3d:not(.ok) .drag{display:none}
+.side{display:grid;grid-template-rows:auto minmax(0,1fr);gap:20px}
+.out{background:var(--y);color:#000;padding:18px 22px}
+.out .q{font-weight:800;text-transform:uppercase;font-size:14px}
+.out .v{font-family:Anton,Impact,sans-serif;font-size:clamp(56px,8vw,88px);line-height:1;margin-top:6px}
+.out .a{font-weight:600;font-size:16px}
+.curve{min-height:220px}
+svg text{font-family:"Avenir Next","Nunito Sans",sans-serif;font-size:14px;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.flow{stroke-dasharray:3 9;animation:fl 1.4s linear infinite}
+@keyframes fl{to{stroke-dashoffset:-24}}
+@media (prefers-reduced-motion:reduce){.flow{animation:none}}
+.ctrl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:20px}
+.pn{background:var(--panel);padding:16px 18px}
+.pn h3{margin:0 0 10px;font-size:14px;font-weight:800;text-transform:uppercase}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 4.2em;gap:10px;align-items:center;margin:6px 0}
+.row label{font-size:15px;font-weight:600}
+.row output{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.row input{grid-column:1/-1;width:100%}
+input[type=range]{appearance:none;height:44px;background:transparent;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:var(--ink)}
+input[type=range]::-moz-range-track{height:4px;background:var(--ink)}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:22px;height:22px;border-radius:50%;background:var(--y);border:2px solid #000;margin-top:-9px}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--y);border:2px solid #000}
+input[type=range]:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+button{font:inherit;font-weight:600;font-size:15px;min-height:44px;padding:8px 14px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{background:var(--panel)}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+.hint{font-size:14px;color:var(--mute);margin:10px 0 0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.merk{font-weight:800;font-size:clamp(22px,2.6vw,30px);line-height:1.2;text-transform:uppercase;margin:0}
+blockquote{margin:0;border-left:6px solid var(--c);padding:4px 0 4px 18px}
+blockquote p{font-size:20px;line-height:1.35;margin:0}
+blockquote .de{font-size:16px;color:var(--mute);margin-top:8px}
+cite{display:block;font-style:normal;font-size:14px;margin-top:10px;color:var(--mute)}
+.lvl{border-top:2px solid var(--ink)}
+details{border-bottom:1px solid var(--rule);padding:6px 0}
+summary{cursor:pointer;font-weight:800;text-transform:uppercase;font-size:16px;padding:12px 0;min-height:44px;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::after{content:"+";font-size:22px;line-height:1}
+details[open] summary::after{content:"−"}
+summary span{font-weight:600;text-transform:none;color:var(--mute);font-size:14px}
+.math{font-family:"Cambria Math","Latin Modern Math",Georgia,serif;font-size:clamp(18px,2.2vw,24px);overflow-x:auto;padding:10px 0;white-space:nowrap}
+.math b{color:var(--c);font-weight:400}
+.math i{font-style:italic}
+.live{font-variant-numeric:tabular-nums;font-size:15px;overflow-x:auto;white-space:nowrap;padding:8px 12px;background:var(--panel)}
+.time{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:8px}
+.time div{border-top:6px solid var(--ink);padding-top:10px}
+.time .yr{font-family:Anton,Impact,sans-serif;font-size:34px;line-height:1}
+.time p{margin:6px 0 0;font-size:15px}
+.human{background:var(--y);color:#000}
+.human cite,.human p{color:#000}
+.human blockquote p{font-size:18px}
+.idx{width:100%;border-collapse:collapse;font-size:16px}
+.idx th{text-align:left;font-size:13px;text-transform:uppercase;border-bottom:2px solid var(--ink);padding:8px 10px 8px 0}
+.idx td{border-bottom:1px solid var(--rule);padding:10px 10px 10px 0;vertical-align:top}
+.idx td:first-child{font-weight:800;white-space:nowrap}
+.idx tr.on td{background:var(--y);color:#000}
+.idx tr.on td:first-child{padding-left:8px}
+.next{background:var(--c);color:#fff}
+.idx a{color:inherit}
+.next h2{margin:0}
+.next p{margin:8px 0 0;max-width:62ch}
+.src{font-size:14px;color:var(--mute)}
+.src a{color:inherit}
+@media (max-width:860px){.stage{grid-template-columns:minmax(0,1fr)}.side{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);grid-template-rows:auto}.ctrl{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ctrl .pn:last-child{grid-column:1/-1}}
+@media (max-width:600px){.idx thead{display:none}.idx tr{display:grid;padding:8px 0;border-bottom:1px solid var(--rule)}.idx td{border:0;padding:2px 8px}.idx td:not(:first-child)::before{content:attr(data-l) ": ";font-weight:800}.top{grid-template-columns:minmax(0,1fr)}.cap{justify-self:start}.side{grid-template-columns:minmax(0,1fr)}.ctrl,.two,.time{grid-template-columns:minmax(0,1fr)}.ctrl .pn:last-child{grid-column:auto}.fig{min-height:300px}.fig3d{min-height:380px}}
+.lang{display:flex;justify-content:flex-end;gap:8px;padding:10px max(5vw,16px) 0}.lang a{display:flex;align-items:center;gap:6px;min-height:44px;padding:6px 8px;border:2px solid transparent;color:var(--ink);text-decoration:none;font-weight:800;font-size:13px;text-transform:uppercase}.lang a svg{width:30px;height:20px;display:block;box-shadow:0 0 0 1px var(--rule)}.lang a[aria-current=page]{border-color:var(--ink)}.lang a:hover{background:var(--panel)}.lang a:focus-visible{outline:3px solid var(--c);outline-offset:2px}@media (max-width:600px){.lang a span{display:none}}
+</style>
+</head>
+<body>
+<div class="bar"></div>
+<nav class="lang" aria-label="Sprache · Language · Lingua · Língua"><a href="../kapitel1.html" hreflang="de" lang="de" aria-label="Deutsch"><svg viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#000"/><rect y="6.67" width="30" height="6.67" fill="#DD0000"/><rect y="13.33" width="30" height="6.67" fill="#FFCE00"/></svg><span>de</span></a><a href="../en/kapitel1.html" hreflang="en" lang="en" aria-label="English"><svg viewBox="0 0 60 40" aria-hidden="true"><clipPath id="ukc"><rect width="60" height="40"/></clipPath><g clip-path="url(#ukc)"><rect width="60" height="40" fill="#012169"/><path d="M0,0 60,40M60,0 0,40" stroke="#fff" stroke-width="8"/><path d="M0,0 60,40M60,0 0,40" stroke="#C8102E" stroke-width="3"/><path d="M30,0V40M0,20H60" stroke="#fff" stroke-width="12"/><path d="M30,0V40M0,20H60" stroke="#C8102E" stroke-width="7"/></g></svg><span>en</span></a><a href="../it/kapitel1.html" hreflang="it" lang="it" aria-label="Italiano"><svg viewBox="0 0 30 20" aria-hidden="true"><rect width="10" height="20" fill="#009246"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#CE2B37"/></svg><span>it</span></a><a href="../pt/kapitel1.html" hreflang="pt" lang="pt" aria-label="Português" aria-current="page"><svg viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#FF0000"/><rect width="12" height="20" fill="#006600"/><circle cx="12" cy="10" r="4.2" fill="#FFCC00" stroke="#fff" stroke-width=".6"/><circle cx="12" cy="10" r="2.4" fill="#FF0000"/></svg><span>pt</span></a></nav>
+<header class="band">
+<div class="wrap">
+<div class="top">
+<div>
+<p class="series"><a href="index.html" style="color:inherit">Como pensa a IA · e onde fica o humano</a></p>
+<h1>O neurónio:<br/>uma balança que decide</h1>
+<p class="lede">Cada IA é feita de milhares de milhões de minúsculas unidades de cálculo. Cada uma quase não faz nada: pesa alguns números uns contra os outros e inclina-se para um lado. Experimenta. A pergunta ao nosso neurónio é: <b>Vou correr hoje?</b></p>
+</div>
+<div class="cap"><small>CAPÍTULO</small>1 / 7</div>
+</div>
+<div class="stage">
+<div aria-label="Nuvem de pontos espacial de um neurónio: três nuvens de entrada, fluxos de partículas como pesos, um núcleo como soma e uma nuvem de saída" class="fig fig3d" id="netBox" role="img"><svg id="net"></svg><div class="lbl" id="lbl"></div><div class="drag">Arrasta para rodar</div></div>
+<div class="side">
+<div aria-live="polite" class="out">
+<div class="q">Vou correr hoje?</div>
+<div class="v" id="outV">77 %</div>
+<div class="a" id="outA">Sim, provavelmente.</div>
+</div>
+<div aria-label="Curva de inclinação: soma contra saída" class="fig curve" id="curBox" role="img"><svg id="cur"></svg></div>
+</div>
+</div>
+<div class="ctrl">
+<div class="pn">
+<h3>Entradas x · os indícios</h3>
+<div id="inX"></div>
+</div>
+<div class="pn">
+<h3>Pesos w · o que conta</h3>
+<div id="inW"></div>
+</div>
+<div class="pn">
+<h3>Viés b · a atitude de base</h3>
+<div id="inB"></div>
+<h3 style="margin-top:14px">Comportamento de inclinação</h3>
+<div class="seg">
+<button aria-pressed="true" id="mSig">Curva</button>
+<button aria-pressed="false" id="mStep">Degrau</button>
+</div>
+<h3 style="margin-top:14px">Tipos</h3>
+<div class="seg" id="presets"></div>
+</div>
+</div>
+<p class="hint">Os fluxos ciano puxam para o sim, os brancos para o não. Quanto mais denso o fluxo, mais forte o peso. Quanto mais cheia brilha uma nuvem, maior o seu valor. Arrasta para rodar o espaço.</p>
+</div>
+</header>
+<section class="band" style="border-top:1px solid var(--rule)">
+<div class="wrap two">
+<div>
+<h2>A ideia chave</h2>
+<p class="merk">Um neurónio é uma balança. Os pesos decidem o que conta. O viés decide com que facilidade se inclina.</p>
+</div>
+<div>
+<h2>A citação</h2>
+<blockquote>
+<p>„a device that makes decisions by weighing up evidence“</p>
+<p class="de">Um dispositivo que decide pesando os indícios.</p>
+<cite>Michael Nielsen sobre o perceptrão, «Neural Networks and Deep Learning», capítulo 1, 2015</cite>
+</blockquote>
+</div>
+</div>
+</section>
+<section class="band human">
+<div class="wrap two">
+<div>
+<h2>O ser humano no centro</h2>
+<p class="merk">A IA como veículo, caixa de ressonância, amplificador. Nenhum automatismo.</p>
+<cite>Marco Iannelli, Bottega alla pari, 2026</cite>
+<p class="merk" style="font-size:clamp(18px,2vw,22px);margin-top:22px">„27.000 objects placed by one script. Every weight behind them was a human decision.“</p>
+<cite>Marco Iannelli, aula convidada no Politecnico di Milano, 2026</cite>
+</div>
+<div>
+<p>O neurónio acima é puro automatismo. Não conhece nem o sol nem o cansaço, apenas números. Que indícios vão para a balança e quanto devem pesar é uma decisão humana: na construção dos dados, no treino, na pergunta sobre para que usamos a máquina.</p>
+<blockquote style="border-color:var(--ink)">
+<p>«um instrumento precioso que exige prudência»</p>
+<cite>Papa Leão XIV, encíclica «Magnifica Humanitas. Sobre a salvaguarda da pessoa humana na era da inteligência artificial», 2026</cite>
+</blockquote>
+</div>
+</div>
+</section>
+<section class="band">
+<div class="wrap lvl">
+<details open="">
+<summary>Nível 1 · Em palavras <span>para todos</span></summary>
+<p>Cada indício é multiplicado pelo seu peso. Tudo é somado, e junta-se a atitude de base. Se a soma for claramente positiva, o neurónio diz sim. Se for claramente negativa, diz não. Entre os dois, fica indeciso. Num neurónio não acontece mais nada.</p>
+</details>
+<details>
+<summary>Nível 2 · A fórmula <span>com os teus valores</span></summary>
+<div class="math"><i>z</i> = <b><i>w</i>₁</b><i>x</i>₁ + <b><i>w</i>₂</b><i>x</i>₂ + <b><i>w</i>₃</b><i>x</i>₃ + <b><i>b</i></b>     <i>y</i> = σ(<i>z</i>) = 1 / (1 + e<sup>−<i>z</i></sup>)</div>
+<div class="live" id="live1"></div>
+<div class="live" id="live2" style="margin-top:6px"></div>
+<p>Os pesos <i>w</i> e o viés <i>b</i> são as «incógnitas». Aqui ajustas tu à mão. Uma IA ajusta-os sozinha, todos os milhares de milhões de uma vez. Como isso funciona mostra o capítulo 3.</p>
+</details>
+<details>
+<summary>Nível 3 · Para estudantes <span>Notação vetorial, degrau contra curva</span></summary>
+<div class="math"><i>y</i> = σ(<b>w</b> · <b>x</b> + <i>b</i>)</div>
+<p>Escrito de forma compacta, o neurónio é um produto escalar mais um deslocamento, seguido de uma não linearidade σ. O produto escalar <b>w</b>·<b>x</b> mede quanto a entrada aponta na direção de que o neurónio «gosta».</p>
+<p>Muda acima para <b>Degrau</b>: era assim que funcionava o perceptrão histórico, de forma abrupta entre 0 e 1. O problema: uma alteração mínima num peso normalmente não muda nada na saída, e às vezes muda-a de repente. Não se percebe em que direção ajustar. A <b>curva</b> suave resolve isto: cada pequena alteração num peso produz uma pequena mudança mensurável no resultado. Só esta derivabilidade torna possível aprender por descida do gradiente.</p>
+<p>Sem não linearidade, aliás, qualquer rede, por mais profunda, seria apenas uma grande função linear. É a dobra que dá sentido às camadas. Hoje, em vez da curva sigmoide, usa-se sobretudo a ReLU, ou seja max(0, <i>z</i>), pela mesma razão, só que mais rápida de calcular.</p>
+</details>
+</div>
+</section>
+<section class="band" style="padding-top:0">
+<div class="wrap">
+<h2>De onde vem</h2>
+<div class="time">
+<div><div class="yr">1943</div><p>Warren McCulloch e Walter Pitts descrevem o neurónio artificial como modelo lógico de cálculo da célula nervosa.</p></div>
+<div><div class="yr">1957</div><p>Frank Rosenblatt constrói no Cornell Aeronautical Laboratory o Mark I Perceptron: 400 fotocélulas como retina artificial.</p></div>
+<div><div class="yr">hoje</div><p>Os grandes modelos de linguagem encadeiam a mesma ideia base centenas de milhares de milhões de vezes. O princípio ficou, só a escala mudou.</p></div>
+</div>
+</div>
+</section>
+<section class="band" style="padding-top:0">
+<div class="wrap">
+<h2>O caminho em sete passos</h2>
+<table class="idx">
+<thead><tr><th>Capítulo</th><th>A máquina</th><th>O ser humano</th></tr></thead>
+<tbody>
+<tr><td><a href="index.html">Prólogo</a></td><td>gira à volta do núcleo</td><td>«Only those who steer make it real.»</td></tr>
+<tr class="on"><td>1 O neurónio</td><td>pesa números</td><td>«Nenhum automatismo.»</td></tr>
+<tr><td><a href="kapitel2.html">2 A rede</a></td><td>liga milhares de milhões de balanças</td><td>«The process is a network, not a line.»</td></tr>
+<tr><td><a href="kapitel3.html">3 Aprender</a></td><td>desce às apalpadelas, passo a passo</td><td>Atrofia muscular: quem delega o pensamento desaprende a pensar.</td></tr>
+<tr><td><a href="kapitel4.html">4 Do tijolo à palavra</a></td><td>decompõe a língua, oferece mil possibilidades</td><td>O dialeto como sinal de humanidade. «Authorship is the refusal.»</td></tr>
+<tr><td><a href="kapitel5.html">5 Attention</a></td><td>distribui a atenção</td><td>«Stop being illuminated by your phone.»</td></tr>
+<tr><td><a href="kapitel6.html">6 Escala</a></td><td>fica mais rápida e maior</td><td>«A velocidade é possível, se for guiada.»</td></tr>
+<tr><td><a href="kapitel7.html">7 O ser humano</a></td><td>nunca esteve viva</td><td>O ser humano carrega a máquina. Tutto torna.</td></tr>
+<tr><td><a href="epilog.html">Epílogo</a></td><td>consome eletricidade e água</td><td>Uma vela, e alguém que a acende.</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="band next">
+<div class="wrap">
+<h2><a href="kapitel2.html" style="color:inherit">Capítulo 2 · A rede →</a></h2>
+<p>Um neurónio só consegue traçar uma simples fronteira sim/não. Ligando muitos, pode aproximar-se qualquer forma. Porquê, mostra o próximo capítulo.</p>
+</div>
+</section>
+<footer class="band">
+<div class="wrap src">
+<p>Fontes: Michael Nielsen, <a href="http://neuralnetworksanddeeplearning.com/chap1.html">Neural Networks and Deep Learning, capítulo 1</a> (2015) · Wikipedia, <a href="https://en.wikipedia.org/wiki/Perceptron">Perceptron</a> · Leão XIV, <a href="https://www.vatican.va/content/leo-xiv/de/encyclicals/documents/20260515-magnifica-humanitas.html">Magnifica Humanitas</a> (2026). O exemplo da corrida é inventado e serve apenas de ilustração.</p>
+<p>Como pensa a IA · Marco Iannelli · 2N2L · www.2n2l.de</p>
+</div>
+</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const S={x:[.8,.6,.3],w:[2,3,-4],b:-1,mode:'sig'};
+const IN=[{n:'Sol',d:'quão bom está o tempo'},{n:'Tempo livre',d:'quanto espaço há na agenda'},{n:'Cansaço',d:'quão estafado estou'}];
+const PRE=[{n:'Disciplinado',w:[1,2,-1],b:1.5},{n:'Corredor de bom tempo',w:[5,1,-1],b:-3},{n:'Sofá',w:[1,1,-5],b:-3}];
+const f=(v,d=1)=>v.toFixed(d).replace('.',',').replace('-','−');
+const sig=z=>S.mode==='sig'?1/(1+Math.exp(-z)):(z>0?1:0);
+const zOf=()=>S.x.reduce((a,x,i)=>a+x*S.w[i],0)+S.b;
+const row=(id,lab,min,max,step,val)=>`<div class="row"><label for="${id}">${lab}</label><output id="${id}o"></output><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}"></div>`;
+document.getElementById('inX').innerHTML=IN.map((p,i)=>row('x'+i,'x'+(i+1)+' '+p.n,0,1,.05,S.x[i])).join('');
+document.getElementById('inW').innerHTML=IN.map((p,i)=>row('w'+i,'w'+(i+1)+' '+p.n,-5,5,.1,S.w[i])).join('');
+document.getElementById('inB').innerHTML=row('b','b Atitude de base',-5,5,.1,S.b);
+document.getElementById('presets').innerHTML=PRE.map((p,i)=>`<button data-p="${i}">${p.n}</button>`).join('');
+const net=document.getElementById('net'),cur=document.getElementById('cur');
+const drawNet=()=>{
+const W=net.clientWidth,H=net.clientHeight;if(!W||!H)return;
+const small=W<520,z=zOf(),y=sig(z);
+const ix=small?W*.16:W*.15,nx=W*.56,ox=W*.86,cy=H/2,r=Math.min(H*.16,small?40:56),orr=Math.min(H*.12,small?30:42);
+const ys=[H*.22,H*.5,H*.78];
+let g='';
+ys.forEach((yy,i)=>{const w=S.w[i],pos=w>=0,sw=1.5+Math.abs(w)*2.2;
+g+=`<line x1="${ix}" y1="${yy}" x2="${nx-r}" y2="${cy+(yy-cy)*.35}" stroke="${pos?'var(--c)':'var(--neg)'}" stroke-width="${sw}" ${pos?'':'stroke-dasharray="8 6"'}/>`;
+if(S.x[i]>0&&Math.abs(w)>.05)g+=`<line class="flow" x1="${ix}" y1="${yy}" x2="${nx-r}" y2="${cy+(yy-cy)*.35}" stroke="var(--y)" stroke-width="${Math.max(2,sw*.45)}" stroke-linecap="round" opacity="${.3+.7*S.x[i]}"/>`;});
+ys.forEach((yy,i)=>{const rr=small?16:22;
+g+=`<circle cx="${ix}" cy="${yy}" r="${rr}" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/><circle cx="${ix}" cy="${yy}" r="${rr*Math.sqrt(S.x[i])}" fill="var(--y)"/>`;
+g+=`<text x="${ix}" y="${yy-rr-8}" text-anchor="middle" font-weight="800">${small?IN[i].n.split(' ')[0]:IN[i].n}</text>`;
+const mx=(ix+nx-r)/2,my=(yy+cy+(yy-cy)*.35)/2;
+g+=`<text x="${mx}" y="${my-8}" text-anchor="middle">w=${f(S.w[i])}</text>`;});
+g+=`<line x1="${nx+r}" y1="${cy}" x2="${ox-orr}" y2="${cy}" stroke="var(--ink)" stroke-width="${2+y*6}"/>`;
+g+=`<circle cx="${nx}" cy="${cy}" r="${r}" fill="var(--bg)" stroke="var(--ink)" stroke-width="3"/>`;
+g+=`<text x="${nx}" y="${cy-4}" text-anchor="middle" font-weight="800" style="font-size:${small?18:24}px">Σ</text><text x="${nx}" y="${cy+18}" text-anchor="middle">z=${f(z,2)}</text>`;
+g+=`<text x="${nx}" y="${cy+r+22}" text-anchor="middle">b=${f(S.b)}</text>`;
+g+=`<circle cx="${ox}" cy="${cy}" r="${orr}" fill="var(--bg)" stroke="var(--ink)" stroke-width="3"/><circle cx="${ox}" cy="${cy}" r="${orr*Math.sqrt(y)}" fill="var(--y)"/>`;
+g+=`<text x="${ox}" y="${cy-orr-10}" text-anchor="middle" font-weight="800">y</text><text x="${ox}" y="${cy+orr+22}" text-anchor="middle">${Math.round(y*100)} %</text>`;
+net.innerHTML=g;};
+const drawCur=()=>{
+const W=cur.clientWidth,H=cur.clientHeight;if(!W||!H)return;
+const L=34,R=14,T=16,B=34,zr=8,X=z=>L+(z+zr)/(2*zr)*(W-L-R),Y=v=>T+(1-v)*(H-T-B);
+let p='';for(let i=0;i<=200;i++){const z=-zr+i/200*2*zr;p+=(i?'L':'M')+X(z).toFixed(1)+' '+Y(sig(z)).toFixed(1);}
+const z=Math.max(-zr,Math.min(zr,zOf())),y=sig(z);
+let g=`<line x1="${L}" y1="${Y(0)}" x2="${W-R}" y2="${Y(0)}" stroke="var(--rule)"/><line x1="${X(0)}" y1="${T}" x2="${X(0)}" y2="${Y(0)}" stroke="var(--rule)"/><line x1="${L}" y1="${Y(1)}" x2="${W-R}" y2="${Y(1)}" stroke="var(--rule)" stroke-dasharray="3 4"/>`;
+g+=`<text x="${L-8}" y="${Y(1)+5}" text-anchor="end">1</text><text x="${L-8}" y="${Y(0)+5}" text-anchor="end">0</text>`;
+[-8,-4,0,4,8].forEach(t=>{if(W<300&&Math.abs(t)===4)return;g+=`<text x="${X(t)}" y="${H-10}" text-anchor="middle">${f(t,0)}</text>`;});
+g+=`<path d="${p}" fill="none" stroke="var(--ink)" stroke-width="3"/>`;
+g+=`<line x1="${X(z)}" y1="${Y(0)}" x2="${X(z)}" y2="${Y(y)}" stroke="var(--c)" stroke-width="2"/><circle cx="${X(z)}" cy="${Y(y)}" r="8" fill="var(--y)" stroke="#000" stroke-width="2"/>`;
+g+=`<text x="${L+8}" y="${Y(1)+20}" style="font-size:13px">${S.mode==='sig'?'Sigmoid σ(z)':'Degrau'}</text><text x="${W-R}" y="${Y(0)-8}" text-anchor="end" style="font-size:13px">z →</text>`;
+cur.innerHTML=g;};
+const upd=()=>{
+const z=zOf(),y=sig(z);
+document.getElementById('outV').textContent=Math.round(y*100)+' %';
+document.getElementById('outA').textContent=y>.85?'Sim, sem dúvida.':y>.6?'Sim, provavelmente.':y>=.4?'Indeciso.':y>=.15?'Provavelmente não.':'Não, hoje não.';
+IN.forEach((p,i)=>{document.getElementById('x'+i+'o').textContent=f(S.x[i],2);document.getElementById('w'+i+'o').textContent=f(S.w[i]);});
+document.getElementById('bo').textContent=f(S.b);
+const terms=S.w.map((w,i)=>`${f(w)}·${f(S.x[i],2)}`).join(' + ');
+document.getElementById('live1').textContent=`z = ${terms} + (${f(S.b)}) = ${f(z,2)}`;
+document.getElementById('live2').textContent=S.mode==='sig'?`y = 1 / (1 + e^(${f(-z,2)})) = ${f(y,2)}`:`y = degrau(${f(z,2)}) = ${y}`;
+if(G)G.refresh();else drawNet();drawCur();};
+let G=null;
+const init3D=()=>{
+const T=THREE,box=document.getElementById('netBox'),lbl=document.getElementById('lbl');
+const cv=document.createElement('canvas');box.insertBefore(cv,box.firstChild);
+const R=new T.WebGLRenderer({canvas:cv,antialias:true});
+R.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+const sc=new T.Scene();sc.background=new T.Color(0x050505);sc.fog=new T.FogExp2(0x050505,.03);
+const cam=new T.PerspectiveCamera(42,1,.1,100);
+const grp=new T.Group();sc.add(grp);
+const sp=document.createElement('canvas');sp.width=sp.height=64;
+{const x=sp.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.35,'rgba(255,255,255,.55)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);}
+const tex=new T.CanvasTexture(sp);
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const dir=()=>{const u=rnd()*2-1,a=rnd()*Math.PI*2,s=Math.sqrt(1-u*u);return [s*Math.cos(a),u,s*Math.sin(a)];};
+const mk=(n,size)=>{const geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(new Float32Array(n*3),3));geo.setAttribute('color',new T.BufferAttribute(new Float32Array(n*3),3));const p=new T.Points(geo,new T.PointsMaterial({size,map:tex,vertexColors:true,transparent:true,depthWrite:false,blending:T.AdditiveBlending}));p.frustumCulled=false;grp.add(p);return p;};
+const cloud=(n,c,rad,size)=>{const p=mk(n,size),pos=p.geometry.attributes.position.array,rr=new Float32Array(n);
+for(let i=0;i<n;i++){const d=dir(),r=rnd()<.7?.9+rnd()*.1:Math.cbrt(rnd());rr[i]=r;pos[i*3]=c[0]+d[0]*r*rad;pos[i*3+1]=c[1]+d[1]*r*rad;pos[i*3+2]=c[2]+d[2]*r*rad;}
+p.geometry.attributes.position.needsUpdate=true;return {p,rr,n};};
+const Y=[1,.78,.09],DIM=[.26,.26,.26],CY=[0,.75,.96],WH=[.85,.85,.85];
+const fill=(cl,v,lit)=>{const col=cl.p.geometry.attributes.color.array,lim=Math.cbrt(Math.max(0,Math.min(1,v)));for(let i=0;i<cl.n;i++){const on=cl.rr[i]<=lim+1e-6&&v>.001,c=on?lit:DIM;col[i*3]=c[0];col[i*3+1]=c[1];col[i*3+2]=c[2];}cl.p.geometry.attributes.color.needsUpdate=true;};
+const PI_=[[-6.5,3.4,-1],[-6.5,0,1.4],[-6.5,-3.4,-.4]],PN=[0,0,0],PO=[6.5,0,0];
+const ins=PI_.map(c=>cloud(900,c,1,.24)),core=cloud(3600,PN,2.1,.2),outC=cloud(1200,PO,1.3,.24);
+{const n=41*25,p=mk(n,.07),pos=p.geometry.attributes.position.array,col=p.geometry.attributes.color.array;let k=0;for(let i=0;i<41;i++)for(let j=0;j<25;j++){pos[k*3]=-10+i*.5;pos[k*3+1]=-5.2;pos[k*3+2]=-6+j*.5;col[k*3]=col[k*3+1]=col[k*3+2]=.22;k++;}}
+const bez=(a,b,c,d,t)=>{const m=1-t;return [0,1,2].map(i=>m*m*m*a[i]+3*m*m*t*b[i]+3*m*t*t*c[i]+t*t*t*d[i]);};
+const M=260;
+const mkStream=(a,d)=>{const b=[a[0]+2.6,a[1],a[2]],c=[d[0]-3.2,d[1]+a[1]*.35,d[2]+a[2]*.4],p=mk(M,.2),u=new Float32Array(M),off=new Float32Array(M*3);for(let i=0;i<M;i++){u[i]=rnd();const v=dir();off[i*3]=v[0];off[i*3+1]=v[1];off[i*3+2]=v[2];}return {a,b,c,d,p,u,off};};
+const st=PI_.map(c=>mkStream(c,PN)),so=mkStream(PN,PO);
+const red=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const span=(cls)=>{const s=document.createElement('span');if(cls)s.className=cls;lbl.appendChild(s);return s;};
+const L={in:IN.map(()=>span()),w:IN.map(()=>span()),z:span('k'),y:span('k')};
+const refresh=()=>{const y=sig(zOf());ins.forEach((cl,i)=>fill(cl,S.x[i],Y));fill(outC,y,Y);
+const cc=core.p.geometry.attributes.color.array;for(let i=0;i<core.n;i++){const b=.25+.75*y,c=[DIM[0]+(Y[0]-DIM[0])*y,DIM[1]+(Y[1]-DIM[1])*y,DIM[2]+(Y[2]-DIM[2])*y];cc[i*3]=c[0]*b+.05;cc[i*3+1]=c[1]*b+.05;cc[i*3+2]=c[2]*b+.05;}core.p.geometry.attributes.color.needsUpdate=true;
+IN.forEach((p,i)=>{L.in[i].textContent=p.n;L.w[i].textContent='w = '+f(S.w[i]);});L.z.textContent='Σ  z = '+f(zOf(),2);L.y.textContent='y = '+Math.round(y*100)+' %';};
+const flow=(s,cnt,col,bright,spread,t,speed)=>{const pos=s.p.geometry.attributes.position.array,cl=s.p.geometry.attributes.color.array;
+for(let i=0;i<M;i++){const tt=(s.u[i]+t*speed)%1,q=bez(s.a,s.b,s.c,s.d,tt),taper=Math.sin(Math.PI*tt)*spread;pos[i*3]=q[0]+s.off[i*3]*taper;pos[i*3+1]=q[1]+s.off[i*3+1]*taper;pos[i*3+2]=q[2]+s.off[i*3+2]*taper;const on=i<cnt?bright:0;cl[i*3]=col[0]*on;cl[i*3+1]=col[1]*on;cl[i*3+2]=col[2]*on;}
+s.p.geometry.attributes.position.needsUpdate=true;s.p.geometry.attributes.color.needsUpdate=true;};
+let yaw=0,pitch=.12,drag=null,W=1,H=1;
+box.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,yaw,pitch};box.setPointerCapture(e.pointerId);box.style.cursor='grabbing';});
+box.addEventListener('pointermove',e=>{if(!drag)return;yaw=drag.yaw+(e.clientX-drag.x)*.008;pitch=Math.max(-.6,Math.min(.8,drag.pitch+(e.clientY-drag.y)*.006));});
+const end=()=>{drag=null;box.style.cursor='';};box.addEventListener('pointerup',end);box.addEventListener('pointercancel',end);
+const size=()=>{W=box.clientWidth;H=box.clientHeight;if(!W||!H)return;R.setSize(W,H,false);cam.aspect=W/H;const tn=Math.tan(21*Math.PI/180),dd=Math.max(9.6/(tn*cam.aspect),6.4/tn);cam.position.set(0,1.6,dd);cam.lookAt(0,-.4,0);cam.updateProjectionMatrix();};
+const ro3=new ResizeObserver(size);ro3.observe(box);size();
+const v=new T.Vector3();
+const place=(s,p)=>{v.set(p[0],p[1],p[2]).applyMatrix4(grp.matrixWorld).project(cam);s.style.left=((v.x+1)/2*W).toFixed(1)+'px';s.style.top=((1-v.y)/2*H).toFixed(1)+'px';s.style.opacity=v.z<1?1:0;};
+const t0=performance.now();
+const loop=now=>{const t=red?0:(now-t0)/1000,y=sig(zOf());
+grp.rotation.y=yaw+(red||drag?0:Math.sin(t*.18)*.45);grp.rotation.x=pitch;
+const pulse=red?1:1+Math.sin(t*2.2)*.025*(.3+y);core.p.scale.set(pulse,pulse,pulse);
+st.forEach((s,i)=>{const w=S.w[i];flow(s,Math.round(M*Math.min(1,Math.abs(w)/4)),w>=0?CY:WH,(.25+.75*S.x[i])*(w>=0?1:.7),.12+Math.abs(w)*.09,t,.12+.25*S.x[i]);});
+flow(so,Math.round(M*y),Y,.9,.15+y*.35,t,.2);
+grp.updateMatrixWorld();
+IN.forEach((p,i)=>{place(L.in[i],[PI_[i][0],PI_[i][1]+1.5,PI_[i][2]]);const m=bez(st[i].a,st[i].b,st[i].c,st[i].d,.5);place(L.w[i],[m[0],m[1]+.7,m[2]]);L.w[i].style.display=W<520?'none':'';});
+place(L.z,[0,-2.8,0]);place(L.y,[PO[0],-1.9,0]);
+R.render(sc,cam);requestAnimationFrame(loop);};
+refresh();requestAnimationFrame(loop);
+box.classList.add('ok');
+return {refresh};};
+const sync=()=>{IN.forEach((p,i)=>{document.getElementById('x'+i).value=S.x[i];document.getElementById('w'+i).value=S.w[i];});document.getElementById('b').value=S.b;};
+IN.forEach((p,i)=>{
+document.getElementById('x'+i).addEventListener('input',e=>{S.x[i]=+e.target.value;upd();});
+document.getElementById('w'+i).addEventListener('input',e=>{S.w[i]=+e.target.value;upd();});});
+document.getElementById('b').addEventListener('input',e=>{S.b=+e.target.value;upd();});
+const mS=document.getElementById('mSig'),mT=document.getElementById('mStep');
+mS.addEventListener('click',()=>{S.mode='sig';mS.setAttribute('aria-pressed','true');mT.setAttribute('aria-pressed','false');upd();});
+mT.addEventListener('click',()=>{S.mode='step';mT.setAttribute('aria-pressed','true');mS.setAttribute('aria-pressed','false');upd();});
+document.getElementById('presets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=PRE[+b.dataset.p];S.w=[...p.w];S.b=p.b;sync();upd();});
+document.querySelectorAll('.idx tbody tr').forEach(tr=>{['Capítulo','Máquina','Humano'].forEach((l,i)=>{if(tr.cells[i])tr.cells[i].dataset.l=l;});});
+try{if(window.THREE)G=init3D();}catch(err){G=null;}
+const ro1=new ResizeObserver(()=>{if(!G)drawNet();});ro1.observe(net);
+const ro2=new ResizeObserver(drawCur);ro2.observe(cur);
+upd();
+}
+</script>
+</body>
+</html>

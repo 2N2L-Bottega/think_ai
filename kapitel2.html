@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+
+<html lang="de">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Wie KI denkt 02</title>
+<link rel="alternate" hreflang="de" href="kapitel2.html"><link rel="alternate" hreflang="en" href="en/kapitel2.html"><link rel="alternate" hreflang="it" href="it/kapitel2.html"><link rel="alternate" hreflang="pt" href="pt/kapitel2.html">
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800&amp;display=swap" rel="stylesheet"/>
+<style>
+/* VOICE everyday learning, 2N2L studio: sachlich, klar, ein Gedanke pro Kapitel
+   IDEA eine Skyline: Neuronenpaare bauen Türme, deren Oberkanten jede Linie nachzeichnen
+   PICTURE Punktwolkentürme im Raum, darüber die Neuronen, daneben die Zeichenfläche
+   COLOUR Weiß, Schwarz, Gelb FFC617 als Balken und Ergebnis, Cyan 00BFF5 für positive Gewichte
+   TYPE Avenir Next (Fallback Nunito Sans), Versaltitel; Anton für die Kapitelfolie
+   LAYOUT Titel quer oben, Bild volle Breite, Regler darunter; Telefon: Titel, Bild, Regler */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0d0d);--ink:light-dark(#000000,#f2f2f2);--mute:light-dark(#5b5b5b,#a8a8a8);--rule:light-dark(#e2e2e2,#2a2a2a);--panel:light-dark(#f6f6f6,#171717);--y:#FFC617;--c:#00BFF5;--neg:light-dark(#000000,#f2f2f2)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Avenir Next","Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+.bar{height:14px;background:var(--y)}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2{font-weight:800;text-transform:uppercase;letter-spacing:-.01em;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,52px)}
+h2{font-size:clamp(22px,3vw,30px);margin-bottom:14px}
+.series{font-weight:800;font-size:15px;text-transform:uppercase;margin:0 0 10px;color:var(--mute)}
+.lede{font-size:17px;max-width:62ch;margin:14px 0 0}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end}
+.cap{background:var(--c);color:#fff;padding:14px 22px 10px;font-family:Anton,Impact,sans-serif;font-size:clamp(34px,5vw,56px);line-height:1}
+.cap small{display:block;font-family:"Avenir Next","Nunito Sans",sans-serif;font-weight:800;font-size:13px;letter-spacing:.02em;margin-bottom:4px}
+.stage{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:20px;margin-top:28px}
+.fig{position:relative;min-height:360px;border:1px solid var(--rule);background:var(--bg)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig3d{min-height:440px;background:#050505;border:0;overflow:hidden;touch-action:pan-y;cursor:grab}
+.fig3d>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.fig3d.ok>svg{display:none}
+.lbl{position:absolute;inset:0;pointer-events:none}
+.lbl span{position:absolute;transform:translate(-50%,-50%);color:#fff;font-weight:700;font-size:14px;white-space:nowrap;text-shadow:0 0 6px #000,0 0 2px #000}
+.lbl span.k{font-size:16px;font-weight:800;color:#FFC617}
+.drag{position:absolute;left:14px;bottom:12px;color:#9a9a9a;font-size:13px;pointer-events:none}
+.fig3d:not(.ok) .drag{display:none}
+.side{display:grid;grid-template-rows:auto minmax(0,1fr);gap:20px}
+.out{background:var(--y);color:#000;padding:18px 22px}
+.out .q{font-weight:800;text-transform:uppercase;font-size:14px}
+.out .v{font-family:Anton,Impact,sans-serif;font-size:clamp(56px,8vw,88px);line-height:1;margin-top:6px}
+.out .a{font-weight:600;font-size:16px}
+.curve{min-height:220px}
+svg text{font-family:"Avenir Next","Nunito Sans",sans-serif;font-size:14px;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.flow{stroke-dasharray:3 9;animation:fl 1.4s linear infinite}
+@keyframes fl{to{stroke-dashoffset:-24}}
+@media (prefers-reduced-motion:reduce){.flow{animation:none}}
+.ctrl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:20px}
+.pn{background:var(--panel);padding:16px 18px}
+.pn h3{margin:0 0 10px;font-size:14px;font-weight:800;text-transform:uppercase}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 4.2em;gap:10px;align-items:center;margin:6px 0}
+.row label{font-size:15px;font-weight:600}
+.row output{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.row input{grid-column:1/-1;width:100%}
+input[type=range]{appearance:none;height:44px;background:transparent;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:var(--ink)}
+input[type=range]::-moz-range-track{height:4px;background:var(--ink)}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:22px;height:22px;border-radius:50%;background:var(--y);border:2px solid #000;margin-top:-9px}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--y);border:2px solid #000}
+input[type=range]:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+button{font:inherit;font-weight:600;font-size:15px;min-height:44px;padding:8px 14px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{background:var(--panel)}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+.hint{font-size:14px;color:var(--mute);margin:10px 0 0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.merk{font-weight:800;font-size:clamp(22px,2.6vw,30px);line-height:1.2;text-transform:uppercase;margin:0}
+blockquote{margin:0;border-left:6px solid var(--c);padding:4px 0 4px 18px}
+blockquote p{font-size:20px;line-height:1.35;margin:0}
+blockquote .de{font-size:16px;color:var(--mute);margin-top:8px}
+cite{display:block;font-style:normal;font-size:14px;margin-top:10px;color:var(--mute)}
+.lvl{border-top:2px solid var(--ink)}
+details{border-bottom:1px solid var(--rule);padding:6px 0}
+summary{cursor:pointer;font-weight:800;text-transform:uppercase;font-size:16px;padding:12px 0;min-height:44px;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::after{content:"+";font-size:22px;line-height:1}
+details[open] summary::after{content:"−"}
+summary span{font-weight:600;text-transform:none;color:var(--mute);font-size:14px}
+.math{font-family:"Cambria Math","Latin Modern Math",Georgia,serif;font-size:clamp(18px,2.2vw,24px);overflow-x:auto;padding:10px 0;white-space:nowrap}
+.math b{color:var(--c);font-weight:400}
+.math i{font-style:italic}
+.live{font-variant-numeric:tabular-nums;font-size:15px;overflow-x:auto;white-space:nowrap;padding:8px 12px;background:var(--panel)}
+.time{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:8px}
+.time div{border-top:6px solid var(--ink);padding-top:10px}
+.time .yr{font-family:Anton,Impact,sans-serif;font-size:34px;line-height:1}
+.time p{margin:6px 0 0;font-size:15px}
+.human{background:var(--y);color:#000}
+.human cite,.human p{color:#000}
+.human blockquote p{font-size:18px}
+.idx{width:100%;border-collapse:collapse;font-size:16px}
+.idx th{text-align:left;font-size:13px;text-transform:uppercase;border-bottom:2px solid var(--ink);padding:8px 10px 8px 0}
+.idx td{border-bottom:1px solid var(--rule);padding:10px 10px 10px 0;vertical-align:top}
+.idx td:first-child{font-weight:800;white-space:nowrap}
+.idx tr.on td{background:var(--y);color:#000}
+.idx tr.on td:first-child{padding-left:8px}
+.next{background:var(--c);color:#fff}
+.next h2{margin:0}
+.next p{margin:8px 0 0;max-width:62ch}
+.src{font-size:14px;color:var(--mute)}
+.src a{color:inherit}
+@media (max-width:860px){.stage{grid-template-columns:minmax(0,1fr)}.side{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);grid-template-rows:auto}.ctrl{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ctrl .pn:last-child{grid-column:1/-1}}
+@media (max-width:600px){.idx thead{display:none}.idx tr{display:grid;padding:8px 0;border-bottom:1px solid var(--rule)}.idx td{border:0;padding:2px 8px}.idx td:not(:first-child)::before{content:attr(data-l) ": ";font-weight:800}.top{grid-template-columns:minmax(0,1fr)}.cap{justify-self:start}.side{grid-template-columns:minmax(0,1fr)}.ctrl,.two,.time{grid-template-columns:minmax(0,1fr)}.ctrl .pn:last-child{grid-column:auto}.fig{min-height:300px}.fig3d{min-height:380px}}
+.pad{min-height:240px;background:var(--bg);border:1px solid var(--rule);cursor:crosshair;touch-action:none}
+.pad>canvas{position:absolute;inset:0;width:100%;height:100%}
+.padhint{position:absolute;right:10px;top:8px;font-size:13px;color:var(--mute);pointer-events:none}
+.pad.used .padhint{display:none}
+.no3d{position:absolute;inset:0;display:flex;align-items:center;padding:24px;color:#ccc}
+.fig3d.ok .no3d{display:none}
+.idx a{color:inherit}
+.lang{display:flex;justify-content:flex-end;gap:8px;padding:10px max(5vw,16px) 0}.lang a{display:flex;align-items:center;gap:6px;min-height:44px;padding:6px 8px;border:2px solid transparent;color:var(--ink);text-decoration:none;font-weight:800;font-size:13px;text-transform:uppercase}.lang a svg{width:30px;height:20px;display:block;box-shadow:0 0 0 1px var(--rule)}.lang a[aria-current=page]{border-color:var(--ink)}.lang a:hover{background:var(--panel)}.lang a:focus-visible{outline:3px solid var(--c);outline-offset:2px}@media (max-width:600px){.lang a span{display:none}}
+</style>
+</head>
+<body>
+<div class="bar"></div>
+<nav class="lang" aria-label="Sprache · Language · Lingua · Língua"><a href="kapitel2.html" hreflang="de" lang="de" aria-label="Deutsch" aria-current="page"><svg viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#000"/><rect y="6.67" width="30" height="6.67" fill="#DD0000"/><rect y="13.33" width="30" height="6.67" fill="#FFCE00"/></svg><span>de</span></a><a href="en/kapitel2.html" hreflang="en" lang="en" aria-label="English"><svg viewBox="0 0 60 40" aria-hidden="true"><clipPath id="ukc"><rect width="60" height="40"/></clipPath><g clip-path="url(#ukc)"><rect width="60" height="40" fill="#012169"/><path d="M0,0 60,40M60,0 0,40" stroke="#fff" stroke-width="8"/><path d="M0,0 60,40M60,0 0,40" stroke="#C8102E" stroke-width="3"/><path d="M30,0V40M0,20H60" stroke="#fff" stroke-width="12"/><path d="M30,0V40M0,20H60" stroke="#C8102E" stroke-width="7"/></g></svg><span>en</span></a><a href="it/kapitel2.html" hreflang="it" lang="it" aria-label="Italiano"><svg viewBox="0 0 30 20" aria-hidden="true"><rect width="10" height="20" fill="#009246"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#CE2B37"/></svg><span>it</span></a><a href="pt/kapitel2.html" hreflang="pt" lang="pt" aria-label="Português"><svg viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#FF0000"/><rect width="12" height="20" fill="#006600"/><circle cx="12" cy="10" r="4.2" fill="#FFCC00" stroke="#fff" stroke-width=".6"/><circle cx="12" cy="10" r="2.4" fill="#FF0000"/></svg><span>pt</span></a></nav>
+<header class="band">
+<div class="wrap">
+<div class="top">
+<div>
+<p class="series"><a href="index.html" style="color:inherit">Wie KI denkt · und wo der Mensch bleibt</a></p>
+<h1>Das Netz:<br/>aus Stufen wird jede Form</h1>
+<p class="lede">Ein einzelnes Neuron kann nur kippen, Ja oder Nein. Zwei Neuronen, gegeneinander geschaltet, bauen einen Turm. Viele Türme nebeneinander bauen jede Silhouette, die du willst. Wähle eine Form oder <b>zeichne selbst eine Linie</b>: Das Netz baut sie nach.</p>
+</div>
+<div class="cap"><small>KAPITEL</small>2 / 7</div>
+</div>
+<div class="stage">
+<div aria-label="Räumliche Punktwolke: Türme aus Punkten, deren Oberkante eine vorgegebene Linie nachbildet, darüber die Neuronenpaare" class="fig fig3d" id="netBox" role="img"><div class="lbl" id="lbl"></div><div class="drag">Ziehen zum Drehen</div><div class="no3d" id="no3d">Die räumliche Ansicht braucht WebGL. Die Zeichenfläche rechts zeigt dasselbe Netz in der Fläche.</div></div>
+<div class="side">
+<div aria-live="polite" class="out">
+<div class="q">Neuronen im Netz</div>
+<div class="v" id="outV">24</div>
+<div class="a" id="outA">Abweichung 3,1 %</div>
+</div>
+<div class="fig pad" id="padBox"><canvas aria-label="Zeichenfläche: Linie mit dem Finger oder der Maus zeichnen" id="pad"></canvas><div class="padhint">Hier zeichnen</div></div>
+</div>
+</div>
+<div class="ctrl">
+<div class="pn">
+<h3>Form · was das Netz bauen soll</h3>
+<div class="seg" id="presets"></div>
+<p class="hint" style="margin-top:12px">Oder zeichne direkt in die weiße Fläche. Deine Linie wird zur Vorlage.</p>
+</div>
+<div class="pn">
+<h3>Türme · Breite des Netzes</h3>
+<div class="row"><label for="n">Anzahl Türme</label><output id="no"></output><input id="n" max="40" min="1" step="1" type="range" value="12"/></div>
+<p class="hint">Jeder Turm braucht zwei Neuronen: eines lässt ihn steigen, eines lässt ihn fallen.</p>
+</div>
+<div class="pn">
+<h3>Schärfe · Steilheit der Kanten</h3>
+<div class="row"><label for="k">Schärfe k</label><output id="ko"></output><input id="k" max="300" min="5" step="1" type="range" value="160"/></div>
+<p class="hint">Niedrig: weiche, verschwimmende Kanten. Hoch: klare Stufen.</p>
+</div>
+</div>
+<p class="hint">Cyan ist deine Vorlage, gelb sind die Türme des Netzes, weiß ist die Linie, die das Netz tatsächlich ausgibt. Mehr Türme, weniger Abweichung.</p>
+</div>
+</header>
+<section class="band" style="border-top:1px solid var(--rule)">
+<div class="wrap two">
+<div>
+<h2>Der Merksatz</h2>
+<p class="merk">Eine Waage sagt Ja oder Nein. Viele Waagen zusammen bauen jede Form, Turm für Turm.</p>
+</div>
+<div>
+<h2>Das Zitat</h2>
+<blockquote>
+<p>„they can compute any function at all“</p>
+<p class="de">Sie können überhaupt jede Funktion berechnen.</p>
+<cite>Michael Nielsen über neuronale Netze, „Neural Networks and Deep Learning“, Kapitel 4, 2015</cite>
+</blockquote>
+</div>
+</div>
+</section>
+<section class="band human">
+<div class="wrap two">
+<div>
+<h2>Der Mensch im Zentrum</h2>
+<p class="merk">The process is a network, not a line.</p>
+<cite>Marco Iannelli, Bottega alla pari, 2026</cite>
+<p class="merk" style="font-size:clamp(18px,2vw,22px);margin-top:22px">„A prompt delivers an object. Understanding delivers a family of objects.“</p>
+<cite>Marco Iannelli, Gastvortrag Politecnico di Milano, 2026</cite>
+</div>
+<div>
+<p>Das Netz kann jede Linie nachbauen. Aber es zieht keine einzige Linie von sich aus. Die Vorlage kommt von außen: von dir, von Daten, die Menschen erzeugt haben, von einer Frage, die jemand gestellt hat.</p>
+<p>Darin liegt der Unterschied zweier Netze. Das künstliche Netz verknüpft Waagen zu einer Form. Das menschliche Netz verknüpft Idee, Dialog, Verwerfen und Verdichten zu einem Werk. Das eine bildet nach. Das andere bringt hervor.</p>
+</div>
+</div>
+</section>
+<section class="band">
+<div class="wrap lvl">
+<details open="">
+<summary>Ebene 1 · In Worten <span>für alle</span></summary>
+<p>Ein Neuron, das sehr steil kippt, ist eine Stufe: links 0, rechts 1. Schaltet man eine zweite Stufe etwas weiter rechts dagegen, also mit umgekehrtem Vorzeichen, bleibt dazwischen ein Plateau stehen: ein Turm. Die Höhe des Turms ist ein weiteres Gewicht. Stellt man genug Türme nebeneinander, zeichnen ihre Oberkanten jede Silhouette nach, so fein, wie man will.</p>
+</details>
+<details>
+<summary>Ebene 2 · Die Formel <span>mit deinen Werten</span></summary>
+<div class="math"><i>y</i> = Σ<sub><i>j</i></sub> <b><i>v</i><sub><i>j</i></sub></b> · σ(<b><i>w</i><sub><i>j</i></sub></b><i>x</i> + <b><i>b</i><sub><i>j</i></sub></b>)</div>
+<div class="math" style="font-size:clamp(16px,1.8vw,20px)">Turm <i>i</i>:  <b><i>h</i><sub><i>i</i></sub></b> · [ σ(<i>k</i>(<i>x</i> − <i>a</i><sub><i>i</i></sub>)) − σ(<i>k</i>(<i>x</i> − <i>b</i><sub><i>i</i></sub>)) ]</div>
+<div class="live" id="live1"></div>
+<div class="live" id="live2" style="margin-top:6px"></div>
+<p>Jede Zeile der Summe ist ein Neuron aus Kapitel 1. Die Gewichte <i>w</i> bestimmen die Schärfe der Kante, der Bias <i>b</i> ihre Lage, das Ausgangsgewicht <i>v</i> die Höhe des Turms. Hier liest die Seite die passenden Werte direkt aus deiner Vorlage ab. Eine echte KI kennt die Vorlage nicht. Sie muss die Werte suchen: Das ist Kapitel 3.</p>
+</details>
+<details>
+<summary>Ebene 3 · Für Studierende <span>Universal Approximation, Tiefe statt Breite</span></summary>
+<p><b>Der Satz.</b> 1989 bewies George Cybenko für sigmoide Aktivierungen, was du oben siehst: Ein Netz mit einer einzigen verborgenen Schicht kann jede stetige Funktion auf einem beschränkten Bereich beliebig genau annähern. Hornik, Stinchcombe und White zeigten im selben Jahr, dass es nicht auf die Sigmoidform ankommt, sondern auf die Architektur selbst.</p>
+<p><b>Zwei Einschränkungen.</b> Erstens: annähern, nicht exakt treffen. Der Fehler wird mit mehr Neuronen beliebig klein, aber nie null. Zweitens: Der Satz sagt nur, dass ein passendes Netz existiert. Wie man es findet, sagt er nicht. Existenz ist nicht Konstruktion.</p>
+<p><b>Warum dann tief?</b> Die Turmmethode ist verschwenderisch: Für eine feinere Form braucht sie immer mehr Türme nebeneinander. Tiefe Netze stapeln Schichten übereinander, und jede Schicht setzt die Formen der vorigen neu zusammen: erst Kanten, dann Flächen, dann Bauteile. Viele Funktionen lassen sich so mit weit weniger Neuronen ausdrücken. Darin liegt ein Grund für den Begriff Deep Learning.</p>
+<p><b>Zählen.</b> Jedes verborgene Neuron trägt ein Gewicht, einen Bias und ein Ausgangsgewicht, dazu kommt ein Ausgangsbias. Bei <span id="pN">24</span> Neuronen sind das <span id="pP">73</span> Parameter. Ein großes Sprachmodell hat hunderte Milliarden davon.</p>
+</details>
+</div>
+</section>
+<section class="band" style="padding-top:0">
+<div class="wrap">
+<h2>Woher es kommt</h2>
+<div class="time">
+<div><div class="yr">1969</div><p>Marvin Minsky und Seymour Papert zeigen in „Perceptrons“, dass ein einzelnes Neuron einfache Muster wie XOR nicht trennen kann. Die Forschung an neuronalen Netzen gerät für Jahre ins Stocken.</p></div>
+<div><div class="yr">1986</div><p>Backpropagation macht Netze mit verborgenen Schichten trainierbar. Die Antwort auf Minsky und Papert war keine bessere Waage, sondern mehr Waagen hintereinander.</p></div>
+<div><div class="yr">1989</div><p>George Cybenko beweist den Approximationssatz für sigmoide Netze: Eine verborgene Schicht genügt, um jede stetige Form anzunähern.</p></div>
+</div>
+</div>
+</section>
+<section class="band" style="padding-top:0">
+<div class="wrap">
+<h2>Der Weg in sieben Schritten</h2>
+<table class="idx">
+<thead><tr><th>Kapitel</th><th>Die Maschine</th><th>Der Mensch</th></tr></thead>
+<tbody>
+<tr><td><a href="index.html">Prolog</a></td><td>kreist um den Kern</td><td>„Only those who steer make it real.“</td></tr>
+<tr><td><a href="kapitel1.html">1 Das Neuron</a></td><td>wägt Zahlen ab</td><td>„Kein Automatismus.“</td></tr>
+<tr class="on"><td>2 Das Netz</td><td>verknüpft Milliarden Waagen</td><td>„The process is a network, not a line.“</td></tr>
+<tr><td><a href="kapitel3.html">3 Lernen</a></td><td>tastet sich bergab, Schritt für Schritt</td><td>Muskelatrophie: Wer das Denken auslagert, verlernt es.</td></tr>
+<tr><td><a href="kapitel4.html">4 Vom Baustein zum Wort</a></td><td>zerlegt Sprache, bietet tausend Möglichkeiten</td><td>Der Dialekt als Zeichen der Menschlichkeit. „Authorship is the refusal.“</td></tr>
+<tr><td><a href="kapitel5.html">5 Attention</a></td><td>verteilt Aufmerksamkeit</td><td>„Stop being illuminated by your phone.“</td></tr>
+<tr><td><a href="kapitel6.html">6 Skalierung</a></td><td>wird schneller und größer</td><td>„Tempo ist möglich, wenn es geführt ist.“</td></tr>
+<tr><td><a href="kapitel7.html">7 Der Mensch</a></td><td>war niemals lebendig</td><td>Der Mensch trägt die Maschine. Tutto torna.</td></tr>
+<tr><td><a href="epilog.html">Epilog</a></td><td>verbraucht Strom und Wasser</td><td>Eine Kerze, und jemand, der sie anzündet.</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="band next">
+<div class="wrap">
+<h2><a href="kapitel3.html" style="color:inherit">Kapitel 3 · Lernen →</a></h2>
+<p>Hier hat die Seite die Türme direkt aus deiner Vorlage abgelesen. Eine KI sieht ihre Vorlage nie ganz, nur einzelne Beispiele. Sie muss Millionen Gewichte gleichzeitig suchen, Schritt für Schritt, bergab durch ein Gebirge aus Fehlern.</p>
+</div>
+</section>
+<footer class="band">
+<div class="wrap src">
+<p>Quellen: Michael Nielsen, <a href="http://neuralnetworksanddeeplearning.com/chap4.html">Neural Networks and Deep Learning, Kapitel 4</a> (2015) · G. Cybenko, <a href="https://doi.org/10.1007/BF02551274">Approximation by Superpositions of a Sigmoidal Function</a>, Mathematics of Control, Signals and Systems 2 (1989) · Wikipedia, <a href="https://en.wikipedia.org/wiki/Universal_approximation_theorem">Universal approximation theorem</a>.</p>
+<p>Wie KI denkt · Marco Iannelli · 2N2L · www.2n2l.de</p>
+</div>
+</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const NS=200;
+const SHAPES=[
+{n:'Bogen',f:x=>.12+.78*Math.pow(Math.sin(Math.PI*x),.6)},
+{n:'Welle',f:x=>.5+.32*Math.sin(2*Math.PI*1.5*x)},
+{n:'Skyline',f:x=>{const t=[.25,.55,.35,.9,.5,.7,.3,.62,.42];const p=x*(t.length-1),i=Math.floor(p),u=p-i,a=t[i],b=t[Math.min(i+1,t.length-1)];const s=u<.75?0:(u-.75)/.25;return a+(b-a)*s*s*(3-2*s);}},
+{n:'Kuppel',f:x=>{const d=Math.abs(x-.5);return d<.32?.3+.6*Math.sqrt(1-(d/.32)**2):(d<.42?.3:.12);}}];
+const S={F:new Float32Array(NS),n:12,k:160,shape:0};
+const setShape=i=>{S.shape=i;for(let j=0;j<NS;j++)S.F[j]=Math.max(0,Math.min(1,SHAPES[i].f(j/(NS-1))));};
+setShape(0);
+const f=(v,d=1)=>v.toFixed(d).replace('.',',').replace('-','−');
+const sg=z=>z>40?1:z<-40?0:1/(1+Math.exp(-z));
+const towers=()=>{const n=S.n,H=[];for(let i=0;i<n;i++){const a=Math.floor(i/n*NS),b=Math.max(a+1,Math.floor((i+1)/n*NS));let s=0;for(let j=a;j<b;j++)s+=S.F[j];H.push(s/(b-a));}return H;};
+const gOf=(x,H)=>{const n=H.length,k=S.k;let y=0;for(let i=0;i<n;i++)y+=H[i]*(sg(k*(x-i/n))-sg(k*(x-(i+1)/n)));return y;};
+let H=towers(),Gv=new Float32Array(NS);
+const recompute=()=>{H=towers();let e=0;for(let j=0;j<NS;j++){Gv[j]=gOf(j/(NS-1),H);e+=Math.abs(Gv[j]-S.F[j]);}return e/NS*100;};
+document.getElementById('presets').innerHTML=SHAPES.map((s,i)=>`<button data-p="${i}" aria-pressed="${i===0}">${s.n}</button>`).join('')+'<button data-p="-1" aria-pressed="false">Freihand</button>';
+const pad=document.getElementById('pad'),padBox=document.getElementById('padBox');
+const drawPad=()=>{const W=padBox.clientWidth,Hh=padBox.clientHeight;if(!W||!Hh)return;const dpr=Math.min(window.devicePixelRatio||1,2);pad.width=W*dpr;pad.height=Hh*dpr;const c=pad.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);
+const cs=getComputedStyle(padBox),ink=cs.color,m=14,X=x=>m+x*(W-2*m),Y=v=>Hh-m-v*(Hh-2*m);
+c.clearRect(0,0,W,Hh);c.fillStyle='rgba(255,198,23,.45)';const n=H.length;for(let i=0;i<n;i++){const x0=X(i/n),x1=X((i+1)/n);c.fillRect(x0+.5,Y(H[i]),Math.max(1,x1-x0-1),Y(0)-Y(H[i]));}
+c.strokeStyle=ink;c.globalAlpha=.25;c.lineWidth=1;c.beginPath();c.moveTo(m,Y(0));c.lineTo(W-m,Y(0));c.stroke();c.globalAlpha=1;
+c.strokeStyle='#00BFF5';c.lineWidth=4;c.lineJoin='round';c.beginPath();for(let j=0;j<NS;j++){const px=X(j/(NS-1)),py=Y(S.F[j]);j?c.lineTo(px,py):c.moveTo(px,py);}c.stroke();
+c.strokeStyle=ink;c.lineWidth=2;c.beginPath();for(let j=0;j<NS;j++){const px=X(j/(NS-1)),py=Y(Math.max(0,Math.min(1.05,Gv[j])));j?c.lineTo(px,py):c.moveTo(px,py);}c.stroke();};
+const upd=()=>{const err=recompute(),N=2*S.n;
+document.getElementById('outV').textContent=N;
+document.getElementById('outA').textContent='Abweichung '+f(err)+' %';
+document.getElementById('no').textContent=S.n;document.getElementById('ko').textContent=S.k;
+document.getElementById('pN').textContent=N;document.getElementById('pP').textContent=3*N+1;
+document.getElementById('live1').textContent=`${S.n} Türme × 2 Neuronen = ${N} Neuronen, k = ${S.k}`;
+const i=Math.min(S.n-1,Math.floor(S.n/2));
+document.getElementById('live2').textContent=`Turm ${i+1}: ${f(H[i],2)} · [σ(${S.k}·(x − ${f(i/S.n,3)})) − σ(${S.k}·(x − ${f((i+1)/S.n,3)}))]`;
+drawPad();if(G)G.refresh();};
+document.getElementById('n').addEventListener('input',e=>{S.n=+e.target.value;upd();});
+document.getElementById('k').addEventListener('input',e=>{S.k=+e.target.value;upd();});
+const pressed=p=>document.querySelectorAll('#presets button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.p===p)));
+document.getElementById('presets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=+b.dataset.p;pressed(p);if(p>=0)setShape(p);else{for(let j=0;j<NS;j++)S.F[j]=.15;}upd();});
+let last=null;
+const at=e=>{const r=pad.getBoundingClientRect(),m=14;const x=(e.clientX-r.left-m)/(r.width-2*m),v=1-(e.clientY-r.top-m)/(r.height-2*m);return [Math.round(Math.max(0,Math.min(1,x))*(NS-1)),Math.max(0,Math.min(1,v))];};
+const paint=e=>{const [j,v]=at(e);if(last){const [j0,v0]=last,d=j-j0,st=Math.sign(d)||1;for(let q=0;q!==d+st;q+=st){const jj=j0+q;if(jj>=0&&jj<NS)S.F[jj]=v0+(v-v0)*(d?q/d:1);}}else S.F[j]=v;last=[j,v];upd();};
+pad.addEventListener('pointerdown',e=>{pad.setPointerCapture(e.pointerId);last=null;pressed(-1);padBox.classList.add('used');paint(e);});
+pad.addEventListener('pointermove',e=>{if(last)paint(e);});
+const stop=()=>{last=null;};pad.addEventListener('pointerup',stop);pad.addEventListener('pointercancel',stop);
+document.querySelectorAll('.idx tbody tr').forEach(tr=>{['Kapitel','Maschine','Mensch'].forEach((l,i)=>{if(tr.cells[i])tr.cells[i].dataset.l=l;});});
+let G=null;
+const init3D=()=>{
+const T=THREE,box=document.getElementById('netBox'),lbl=document.getElementById('lbl');
+const cv=document.createElement('canvas');box.insertBefore(cv,box.firstChild);
+const R=new T.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+const sc=new T.Scene();sc.background=new T.Color(0x050505);sc.fog=new T.FogExp2(0x050505,.028);
+const cam=new T.PerspectiveCamera(42,1,.1,100);const grp=new T.Group();sc.add(grp);
+const sp=document.createElement('canvas');sp.width=sp.height=64;
+{const x=sp.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.35,'rgba(255,255,255,.55)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);}
+const tex=new T.CanvasTexture(sp);
+let seed=11;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const mk=(n,size)=>{const geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(new Float32Array(n*3),3));geo.setAttribute('color',new T.BufferAttribute(new Float32Array(n*3),3));const p=new T.Points(geo,new T.PointsMaterial({size,map:tex,vertexColors:true,transparent:true,depthWrite:false,blending:T.AdditiveBlending}));p.frustumCulled=false;grp.add(p);return p;};
+const X0=-8,XW=16,GY=-3.4,HY=7,DEP=1.6;
+const XP=x=>X0+x*XW,YP=v=>GY+v*HY;
+{const n=41*21,p=mk(n,.07),pos=p.geometry.attributes.position.array,col=p.geometry.attributes.color.array;let q=0;for(let i=0;i<41;i++)for(let j=0;j<21;j++){pos[q*3]=-10+i*.5;pos[q*3+1]=GY-.05;pos[q*3+2]=-5+j*.5;col[q*3]=col[q*3+1]=col[q*3+2]=.2;q++;}}
+const TP=9000,tw=mk(TP,.17),tb=new Float32Array(TP*3);
+for(let i=0;i<TP;i++){let a=rnd(),b=rnd(),c=rnd();const s=rnd();if(s<.3)a=a<.5?0:1;else if(s<.6)c=c<.5?0:1;else if(s<.75)b=1;tb[i*3]=a;tb[i*3+1]=b;tb[i*3+2]=c;}
+const LP=500,tl=mk(LP,.2),gl=mk(LP,.16);
+const NP=80*36,nc=mk(NP,.14),nb=new Float32Array(NP*3);
+for(let i=0;i<NP;i++){const u=rnd()*2-1,a=rnd()*Math.PI*2,s=Math.sqrt(1-u*u),r=.85+.15*rnd();nb[i*3]=s*Math.cos(a)*r;nb[i*3+1]=u*r;nb[i*3+2]=s*Math.sin(a)*r;}
+const DP=80*24,dl=mk(DP,.09);
+const cur=new Float32Array(40);
+const span=c=>{const s=document.createElement('span');if(c)s.className=c;lbl.appendChild(s);return s;};
+const L={t:span(),g:span('k'),n:span()};L.t.style.color='#00BFF5';
+const refresh=()=>{
+const n=S.n;let tot=0;for(let i=0;i<n;i++)tot+=H[i]+.05;
+const tc=tw.geometry.attributes.color.array;let q=0;tw.userData.map=[];
+for(let i=0;i<n;i++){const cnt=Math.round(TP*(H[i]+.05)/tot);for(let c=0;c<cnt&&q<TP;c++,q++){tw.userData.map[q]=i;const b=tb[q*3+1],br=.35+.65*b;tc[q*3]=1*br;tc[q*3+1]=.78*br;tc[q*3+2]=.09*br;}}
+for(;q<TP;q++){tw.userData.map[q]=-1;tc[q*3]=tc[q*3+1]=tc[q*3+2]=0;}tw.geometry.attributes.color.needsUpdate=true;
+const ta=tl.geometry.attributes,ga=gl.geometry.attributes;
+for(let i=0;i<LP;i++){const x=i/(LP-1),j=Math.round(x*(NS-1)),jt=(rnd()-.5)*.06;
+ta.position.array[i*3]=XP(x);ta.position.array[i*3+1]=YP(S.F[j])+jt;ta.position.array[i*3+2]=DEP/2+.5;ta.color.array[i*3]=0;ta.color.array[i*3+1]=.75;ta.color.array[i*3+2]=.96;
+ga.position.array[i*3]=XP(x);ga.position.array[i*3+1]=YP(Math.max(0,Math.min(1.05,Gv[j])))+jt*.5;ga.position.array[i*3+2]=DEP/2+.15;ga.color.array[i*3]=ga.color.array[i*3+1]=ga.color.array[i*3+2]=.95;}
+ta.position.needsUpdate=ta.color.needsUpdate=ga.position.needsUpdate=ga.color.needsUpdate=true;
+const nca=nc.geometry.attributes.color.array,dla=dl.geometry.attributes.color.array;
+for(let i=0;i<NP;i++){const on=Math.floor(i/36)<2*n;nca[i*3]=on?1:0;nca[i*3+1]=on?.95:0;nca[i*3+2]=on?.8:0;}
+for(let i=0;i<DP;i++){const on=Math.floor(i/24)<2*n;dla[i*3]=dla[i*3+1]=dla[i*3+2]=on?.35:0;}
+nc.geometry.attributes.color.needsUpdate=dl.geometry.attributes.color.needsUpdate=true;
+L.t.textContent='Deine Vorlage';L.g.textContent='Türme des Netzes';L.n.textContent=(2*n)+' Neuronen';};
+let yaw=0,pitch=.18,drag=null,W=1,Hh=1;
+box.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,yaw,pitch};box.setPointerCapture(e.pointerId);box.style.cursor='grabbing';});
+box.addEventListener('pointermove',e=>{if(!drag)return;yaw=drag.yaw+(e.clientX-drag.x)*.008;pitch=Math.max(-.5,Math.min(.9,drag.pitch+(e.clientY-drag.y)*.006));});
+const end=()=>{drag=null;box.style.cursor='';};box.addEventListener('pointerup',end);box.addEventListener('pointercancel',end);
+const size=()=>{W=box.clientWidth;Hh=box.clientHeight;if(!W||!Hh)return;R.setSize(W,Hh,false);cam.aspect=W/Hh;const tn=Math.tan(21*Math.PI/180),dd=Math.max(9.8/(tn*cam.aspect),6.6/tn);cam.position.set(0,1.4,dd);cam.lookAt(0,.6,0);cam.updateProjectionMatrix();};
+const ro3=new ResizeObserver(size);ro3.observe(box);size();
+const red=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const v=new T.Vector3();
+const place=(s,p)=>{v.set(p[0],p[1],p[2]).applyMatrix4(grp.matrixWorld).project(cam);const hw=s.offsetWidth/2+8;s.style.left=Math.max(hw,Math.min(W-hw,(v.x+1)/2*W)).toFixed(1)+'px';s.style.top=((1-v.y)/2*Hh).toFixed(1)+'px';};
+const t0=performance.now();let prev=t0;
+const loop=now=>{const t=red?0:(now-t0)/1000,dt=Math.min(.05,(now-prev)/1000);prev=now;const n=S.n;
+for(let i=0;i<40;i++){const tg=i<n?H[i]:0;cur[i]+=red?(tg-cur[i]):(tg-cur[i])*Math.min(1,dt*6);}
+grp.rotation.y=yaw+(red||drag?0:Math.sin(t*.16)*.4);grp.rotation.x=pitch;
+const pa=tw.geometry.attributes.position.array,wd=XW/n;
+for(let q=0;q<TP;q++){const i=tw.userData.map?tw.userData.map[q]:-1;if(i<0||i===undefined){pa[q*3+1]=-99;continue;}const sh=red?0:Math.sin(t*1.5+q)*.012;
+pa[q*3]=X0+i*wd+wd*.08+tb[q*3]*wd*.84;pa[q*3+1]=GY+tb[q*3+1]*cur[i]*HY+sh;pa[q*3+2]=-DEP/2+tb[q*3+2]*DEP;}
+tw.geometry.attributes.position.needsUpdate=true;
+const na=nc.geometry.attributes.position.array,da=dl.geometry.attributes.position.array,NY=5.2;
+for(let c=0;c<2*n;c++){const i=c>>1,ex=X0+(i+(c&1))*wd+(c&1?-.15:.15),r=Math.min(.3,wd*.28),bob=red?0:Math.sin(t*2+c)*.08;
+for(let p=0;p<36;p++){const q=c*36+p;na[q*3]=ex+nb[q*3]*r;na[q*3+1]=NY+bob+nb[q*3+1]*r;na[q*3+2]=-1.2+nb[q*3+2]*r;}
+const top=GY+cur[i]*HY;for(let p=0;p<24;p++){const q=c*24+p,u=(p+(red?0:(t*.6)%1))/24%1;da[q*3]=ex;da[q*3+1]=NY-r+(top-(NY-r))*u;da[q*3+2]=-1.2+(DEP/2-(-1.2))*u*.3;}}
+for(let c=2*n;c<80;c++){for(let p=0;p<36;p++)na[(c*36+p)*3+1]=-99;for(let p=0;p<24;p++)da[(c*24+p)*3+1]=-99;}
+nc.geometry.attributes.position.needsUpdate=dl.geometry.attributes.position.needsUpdate=true;
+grp.updateMatrixWorld();
+place(L.t,[XP(.08),YP(S.F[Math.round(.08*(NS-1))])+.9,DEP/2+.5]);place(L.g,[XP(.92),GY-.9,DEP/2]);place(L.n,[0,NY+1,-1.2]);
+R.render(sc,cam);requestAnimationFrame(loop);};
+refresh();requestAnimationFrame(loop);box.classList.add('ok');return {refresh};};
+try{if(window.THREE)G=init3D();}catch(err){G=null;}
+const ro1=new ResizeObserver(drawPad);ro1.observe(padBox);
+upd();
+}
+</script>
+</body>
+</html>

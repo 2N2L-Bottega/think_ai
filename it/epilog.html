@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+
+<html lang="it">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Come pensa l’IA Epilog</title>
+<link rel="alternate" hreflang="de" href="../epilog.html"><link rel="alternate" hreflang="en" href="../en/epilog.html"><link rel="alternate" hreflang="it" href="../it/epilog.html"><link rel="alternate" hreflang="pt" href="../pt/epilog.html">
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800&amp;display=swap" rel="stylesheet"/>
+<style>
+/* VOICE everyday learning, 2N2L studio: sachlich, klar, ein Gedanke pro Kapitel
+   IDEA Kerzenteppich wie bei Guerilla Domus: Energie in Kerzenstunden
+   PICTURE Punktwolkenkerzen im Raum, die sich mit dem Tagesverbrauch entzünden
+   COLOUR Weiß, Schwarz, Gelb FFC617 als Balken und Ergebnis, Cyan 00BFF5 für positive Gewichte
+   TYPE Avenir Next (Fallback Nunito Sans), Versaltitel; Anton für die Kapitelfolie
+   LAYOUT Titel quer oben, Bild volle Breite, Regler darunter; Telefon: Titel, Bild, Regler */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0d0d);--ink:light-dark(#000000,#f2f2f2);--mute:light-dark(#5b5b5b,#a8a8a8);--rule:light-dark(#e2e2e2,#2a2a2a);--panel:light-dark(#f6f6f6,#171717);--y:#FFC617;--c:#00BFF5;--neg:light-dark(#000000,#f2f2f2)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Avenir Next","Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+.bar{height:14px;background:var(--y)}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2{font-weight:800;text-transform:uppercase;letter-spacing:-.01em;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,52px)}
+h2{font-size:clamp(22px,3vw,30px);margin-bottom:14px}
+.series{font-weight:800;font-size:15px;text-transform:uppercase;margin:0 0 10px;color:var(--mute)}
+.lede{font-size:17px;max-width:62ch;margin:14px 0 0}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end}
+.cap{background:var(--c);color:#fff;padding:14px 22px 10px;font-family:Anton,Impact,sans-serif;font-size:clamp(34px,5vw,56px);line-height:1}
+.cap small{display:block;font-family:"Avenir Next","Nunito Sans",sans-serif;font-weight:800;font-size:13px;letter-spacing:.02em;margin-bottom:4px}
+.stage{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:20px;margin-top:28px}
+.fig{position:relative;min-height:360px;border:1px solid var(--rule);background:var(--bg)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig3d{min-height:440px;background:#050505;border:0;overflow:hidden;touch-action:pan-y;cursor:grab}
+.fig3d>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.fig3d.ok>svg{display:none}
+.lbl{position:absolute;inset:0;pointer-events:none}
+.lbl span{position:absolute;transform:translate(-50%,-50%);color:#fff;font-weight:700;font-size:14px;white-space:nowrap;text-shadow:0 0 6px #000,0 0 2px #000}
+.lbl span.k{font-size:16px;font-weight:800;color:#FFC617}
+.drag{position:absolute;left:14px;bottom:12px;color:#9a9a9a;font-size:13px;pointer-events:none}
+.fig3d:not(.ok) .drag{display:none}
+.side{display:grid;grid-template-rows:auto minmax(0,1fr);gap:20px}
+.out{background:var(--y);color:#000;padding:18px 22px}
+.out .q{font-weight:800;text-transform:uppercase;font-size:14px}
+.out .v{font-family:Anton,Impact,sans-serif;font-size:clamp(56px,8vw,88px);line-height:1;margin-top:6px}
+.out .a{font-weight:600;font-size:16px}
+.curve{min-height:220px}
+svg text{font-family:"Avenir Next","Nunito Sans",sans-serif;font-size:14px;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.flow{stroke-dasharray:3 9;animation:fl 1.4s linear infinite}
+@keyframes fl{to{stroke-dashoffset:-24}}
+@media (prefers-reduced-motion:reduce){.flow{animation:none}}
+.ctrl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:20px}
+.pn{background:var(--panel);padding:16px 18px}
+.pn h3{margin:0 0 10px;font-size:14px;font-weight:800;text-transform:uppercase}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 4.2em;gap:10px;align-items:center;margin:6px 0}
+.row label{font-size:15px;font-weight:600}
+.row output{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.row input{grid-column:1/-1;width:100%}
+input[type=range]{appearance:none;height:44px;background:transparent;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:var(--ink)}
+input[type=range]::-moz-range-track{height:4px;background:var(--ink)}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:22px;height:22px;border-radius:50%;background:var(--y);border:2px solid #000;margin-top:-9px}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--y);border:2px solid #000}
+input[type=range]:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+button{font:inherit;font-weight:600;font-size:15px;min-height:44px;padding:8px 14px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{background:var(--panel)}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+.hint{font-size:14px;color:var(--mute);margin:10px 0 0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.merk{font-weight:800;font-size:clamp(22px,2.6vw,30px);line-height:1.2;text-transform:uppercase;margin:0}
+blockquote{margin:0;border-left:6px solid var(--c);padding:4px 0 4px 18px}
+blockquote p{font-size:20px;line-height:1.35;margin:0}
+blockquote .de{font-size:16px;color:var(--mute);margin-top:8px}
+cite{display:block;font-style:normal;font-size:14px;margin-top:10px;color:var(--mute)}
+.lvl{border-top:2px solid var(--ink)}
+details{border-bottom:1px solid var(--rule);padding:6px 0}
+summary{cursor:pointer;font-weight:800;text-transform:uppercase;font-size:16px;padding:12px 0;min-height:44px;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::after{content:"+";font-size:22px;line-height:1}
+details[open] summary::after{content:"−"}
+summary span{font-weight:600;text-transform:none;color:var(--mute);font-size:14px}
+.math{font-family:"Cambria Math","Latin Modern Math",Georgia,serif;font-size:clamp(18px,2.2vw,24px);overflow-x:auto;padding:10px 0;white-space:nowrap}
+.math b{color:var(--c);font-weight:400}
+.math i{font-style:italic}
+.live{font-variant-numeric:tabular-nums;font-size:15px;overflow-x:auto;white-space:nowrap;padding:8px 12px;background:var(--panel)}
+.time{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:8px}
+.time div{border-top:6px solid var(--ink);padding-top:10px}
+.time .yr{font-family:Anton,Impact,sans-serif;font-size:34px;line-height:1}
+.time p{margin:6px 0 0;font-size:15px}
+.human{background:var(--y);color:#000}
+.human cite,.human p{color:#000}
+.human blockquote p{font-size:18px}
+.idx{width:100%;border-collapse:collapse;font-size:16px}
+.idx th{text-align:left;font-size:13px;text-transform:uppercase;border-bottom:2px solid var(--ink);padding:8px 10px 8px 0}
+.idx td{border-bottom:1px solid var(--rule);padding:10px 10px 10px 0;vertical-align:top}
+.idx td:first-child{font-weight:800;white-space:nowrap}
+.idx tr.on td{background:var(--y);color:#000}
+.idx tr.on td:first-child{padding-left:8px}
+.next{background:var(--c);color:#fff}
+.idx a{color:inherit}
+.next h2{margin:0}
+.next p{margin:8px 0 0;max-width:62ch}
+.src{font-size:14px;color:var(--mute)}
+.src a{color:inherit}
+@media (max-width:860px){.stage{grid-template-columns:minmax(0,1fr)}.side{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);grid-template-rows:auto}.ctrl{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ctrl .pn:last-child{grid-column:1/-1}}
+@media (max-width:600px){.idx thead{display:none}.idx tr{display:grid;padding:8px 0;border-bottom:1px solid var(--rule)}.idx td{border:0;padding:2px 8px}.idx td:not(:first-child)::before{content:attr(data-l) ": ";font-weight:800}.top{grid-template-columns:minmax(0,1fr)}.cap{justify-self:start}.side{grid-template-columns:minmax(0,1fr)}.ctrl,.two,.time{grid-template-columns:minmax(0,1fr)}.ctrl .pn:last-child{grid-column:auto}.fig{min-height:300px}.fig3d{min-height:380px}}
+.ctrl.c2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.note{grid-column:1/-1;font-size:13px;color:var(--mute);margin-top:-6px}
+.split{display:flex;flex-direction:column;gap:4px}
+.srow{display:flex;justify-content:space-between;gap:12px;font-size:15px;padding:4px 0;border-bottom:1px solid var(--rule)}
+.srow b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.meter{height:10px;background:var(--rule);margin-top:10px}
+.meter i{display:block;height:100%;background:var(--y);width:0;transition:width .3s}
+.no3d{position:absolute;inset:0;display:flex;align-items:center;padding:24px;color:#ccc}
+.fig3d.ok .no3d{display:none}
+.bars{display:flex;flex-direction:column}
+.brow{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,3fr) 6.5em 8.5em;gap:14px;align-items:center;padding:9px 0;border-bottom:1px solid var(--rule)}
+.brow.c{background:var(--y);color:#000}
+.brow.c .bn{padding-left:8px;font-weight:800}
+.bn{font-size:15px}
+.bt{position:relative;height:14px}
+.bt i{position:absolute;left:0;top:3px;height:8px;background:var(--ink)}
+.brow.c .bt i{background:#000}
+.bt s{position:absolute;top:0;height:14px;background:color-mix(in srgb,var(--c) 35%,transparent)}
+.bv,.bc{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:15px}
+.bc{font-weight:700}
+.brow.axis{border:0}
+.brow.axis em{position:absolute;transform:translateX(-50%);font-style:normal;font-size:13px;color:var(--mute);top:-2px}
+.know{list-style:none;padding:0;margin:16px 0 0}
+.know li{padding:12px 0;border-top:1px solid var(--rule);font-size:16px}
+.know b{display:inline-block;font-size:13px;text-transform:uppercase;padding:2px 8px;margin-right:8px;color:#000}
+.know .g{background:#7be0a0}.know .y{background:var(--y)}.know .o{background:#ffb37a}.know .r{background:#ff8a8a}
+.dark{background:#050505;color:#fff}.dark h2{color:#fff}.dark p{color:#ddd}
+.big{font-family:Anton,Impact,sans-serif;font-size:clamp(64px,10vw,120px);line-height:1;color:var(--y)!important;margin:8px 0 4px}
+.bigsub{font-weight:800;text-transform:uppercase;font-size:14px}
+.candle{background:#050505;color:#fff;text-align:left}
+.tt{font-size:clamp(22px,3vw,34px);font-weight:800;line-height:1.2;max-width:30ch;margin:0}
+.tt2{font-family:Anton,Impact,sans-serif;color:var(--y);font-size:clamp(48px,8vw,96px);text-transform:uppercase;margin:16px 0 0;line-height:1}
+.idx a{color:inherit}
+@media (max-width:860px){.ctrl.c2{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){.brow{grid-template-columns:minmax(0,1fr) auto;row-gap:4px}.brow .bn{grid-column:1/-1}.brow .bt{grid-column:1/-1}.brow .bv{text-align:left}.brow.axis .bv,.brow.axis .bc{display:none}}
+.lang{display:flex;justify-content:flex-end;gap:8px;padding:10px max(5vw,16px) 0}.lang a{display:flex;align-items:center;gap:6px;min-height:44px;padding:6px 8px;border:2px solid transparent;color:var(--ink);text-decoration:none;font-weight:800;font-size:13px;text-transform:uppercase}.lang a svg{width:30px;height:20px;display:block;box-shadow:0 0 0 1px var(--rule)}.lang a[aria-current=page]{border-color:var(--ink)}.lang a:hover{background:var(--panel)}.lang a:focus-visible{outline:3px solid var(--c);outline-offset:2px}@media (max-width:600px){.lang a span{display:none}}
+</style>
+</head>
+<body>
+<div class="bar"></div>
+<nav class="lang" aria-label="Sprache · Language · Lingua · Língua"><a href="../epilog.html" hreflang="de" lang="de" aria-label="Deutsch"><svg viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#000"/><rect y="6.67" width="30" height="6.67" fill="#DD0000"/><rect y="13.33" width="30" height="6.67" fill="#FFCE00"/></svg><span>de</span></a><a href="../en/epilog.html" hreflang="en" lang="en" aria-label="English"><svg viewBox="0 0 60 40" aria-hidden="true"><clipPath id="ukc"><rect width="60" height="40"/></clipPath><g clip-path="url(#ukc)"><rect width="60" height="40" fill="#012169"/><path d="M0,0 60,40M60,0 0,40" stroke="#fff" stroke-width="8"/><path d="M0,0 60,40M60,0 0,40" stroke="#C8102E" stroke-width="3"/><path d="M30,0V40M0,20H60" stroke="#fff" stroke-width="12"/><path d="M30,0V40M0,20H60" stroke="#C8102E" stroke-width="7"/></g></svg><span>en</span></a><a href="../it/epilog.html" hreflang="it" lang="it" aria-label="Italiano" aria-current="page"><svg viewBox="0 0 30 20" aria-hidden="true"><rect width="10" height="20" fill="#009246"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#CE2B37"/></svg><span>it</span></a><a href="../pt/epilog.html" hreflang="pt" lang="pt" aria-label="Português"><svg viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#FF0000"/><rect width="12" height="20" fill="#006600"/><circle cx="12" cy="10" r="4.2" fill="#FFCC00" stroke="#fff" stroke-width=".6"/><circle cx="12" cy="10" r="2.4" fill="#FF0000"/></svg><span>pt</span></a></nav>
+<header class="band">
+<div class="wrap">
+<div class="top">
+<div>
+<p class="series"><a href="index.html" style="color:inherit">Come pensa l’IA · e dove resta l’umano</a></p>
+<h1>Quanto costa un pensiero?<br/>Misurato in candele</h1>
+<p class="lede">Ogni richiesta a un’IA consuma elettricità e acqua. Ma quanto, rispetto a un video di gatti, a un filtro per selfie o a un’ora di GTA? Come unità di misura serve qui la luce più antica della chiesa: <b>un’ora candela, circa 50 wattora.</b> Imposta la tua giornata e guarda quante candele accende.</p>
+</div>
+<div class="cap"><small>EPILOGO</small>8 / 7</div>
+</div>
+<div class="stage">
+<div aria-label="Tappeto spaziale di candele fatte di nuvole di punti: ogni candela accesa rappresenta un’ora candela di energia" class="fig fig3d" id="netBox" role="img"><div class="lbl" id="lbl"></div><div class="drag">Trascina per ruotare</div><div class="no3d">La vista spaziale richiede WebGL.</div></div>
+<div class="side">
+<div aria-live="polite" class="out">
+<div class="q">La tua giornata equivale a</div>
+<div class="v" id="outV">4,1</div>
+<div class="a" id="outA">ore candela · 205 Wh</div>
+</div>
+<div class="pn split">
+<div class="srow"><span>di cui IA</span><b id="sKI">32 Wh</b></div>
+<div class="srow"><span>di cui streaming e gioco</span><b id="sRest">90 Wh</b></div>
+<div class="srow"><span>Acqua di raffreddamento dell’IA, stimata</span><b id="sW">37 ml</b></div>
+<div class="meter"><i id="mKI"></i></div>
+<p class="hint" style="margin:8px 0 0">Giallo: quota dell’IA nella giornata. Acqua calcolata solo per i data center, con 1,15 litri per kWh.</p>
+</div>
+</div>
+</div>
+<div class="ctrl c2">
+<div class="pn">
+<h3>IA</h3>
+<div id="inAI"></div>
+</div>
+<div class="pn">
+<h3>Schermo senza IA</h3>
+<div id="inScr"></div>
+<h3 style="margin-top:14px">Giornate tipiche</h3>
+<div class="seg" id="presets"></div>
+</div>
+</div>
+<p class="hint">Tutti i valori sono ordini di grandezza da misure e stime pubblicate, non numeri esatti. Le ipotesi sono indicate sotto, per ogni riga.</p>
+</div>
+</header>
+<section class="band" style="border-top:1px solid var(--rule)">
+<div class="wrap">
+<h2>Quanto costa cosa</h2>
+<p class="lede" style="margin:0 0 18px">Scala logaritmica: ogni tacca vale dieci volte di più. A destra in candele.</p>
+<div class="bars" id="bars"></div>
+</div>
+</section>
+<section class="band human">
+<div class="wrap two">
+<div>
+<h2>L’essere umano al centro</h2>
+<p class="merk">Stop being illuminated by your phone.</p>
+<cite>Marco Iannelli, Guerilla Domus, Johanniskirche, Schwäbisch Gmünd, 2026</cite>
+</div>
+<div>
+<p>A Guerilla Domus gli ospiti mettevano il loro smartphone nella bara e ricevevano una candela: luce vera invece della luce del display. Qui la candela ritorna, come unità di misura.</p>
+<p>Una candela brucia cera e dà luce e calore. Una richiesta consuma elettricità e acqua e dà una risposta. La vera domanda non è quanto costino. Ma cosa restituiscono, e se c’è qualcuno con cui condividerlo.</p>
+<p>Anche i dispositivi nella bara rientrano in questo conto: ogni smartphone contiene metalli, energia e lavoro da tutto il mondo, molto prima di accendersi per la prima volta.</p>
+</div>
+</div>
+</section>
+<section class="band">
+<div class="wrap two">
+<div>
+<h2>Lo sappiamo davvero?</h2>
+<p class="merk" style="font-size:clamp(20px,2.4vw,26px)">Solo in parte. I numeri più precisi vengono dalle aziende stesse, e solo una ha misurato.</p>
+<ul class="know">
+<li><b class="g">Misurato</b> Nell’agosto 2025 Google ha reso noto: la richiesta testuale mediana a Gemini richiede 0,24 Wh di elettricità, 0,03 g di CO₂ e 0,26 ml d’acqua, circa cinque gocce. Con un metodo, ma da parte di Google stessa.</li>
+<li><b class="y">Dichiarato</b> OpenAI indica per la richiesta media a ChatGPT 0,34 Wh e un quindicesimo di cucchiaino d’acqua, senza rendere pubblico il calcolo.</li>
+<li><b class="o">Stimato</b> Per Claude non esistono numeri ufficiali per richiesta. Serie di misure indipendenti stimano una tipica sessione agentica con il modello Claude più grande a circa 76 Wh.</li>
+<li><b class="r">Sconosciuto</b> Quanto costino addestramento, chip, materie prime e rifiuti elettronici dei modelli più recenti, finora nessun fornitore lo rende pubblico per intero.</li>
+</ul>
+</div>
+<div>
+<h2>Il quadro generale</h2>
+<p>Nel 2024 i data center hanno consumato circa 415 TWh di elettricità, circa l’1,5 per cento del consumo mondiale. L’Agenzia Internazionale dell’Energia prevede entro il 2030 un raddoppio a circa 945 TWh, poco più di quanto consuma oggi l’intero Giappone. L’IA è il motore principale.</p>
+<p>Per l’acqua, ricercatori della UC Riverside stimano che già l’addestramento di GPT‑3 nei data center statunitensi abbia potuto far evaporare circa 700.000 litri d’acqua dolce. Per il fabbisogno mondiale di IA nel 2027 prevedono da 0,38 a 0,60 miliardi di metri cubi d’acqua evaporata.</p>
+<p><b>Il paradosso economico.</b> Google riferisce che l’energia per richiesta è diminuita di un fattore 33 in un anno. Il consumo totale cresce comunque, perché l’efficienza rende l’uso più economico e quindi lo moltiplica. Gli economisti lo chiamano effetto rimbalzo, da William Stanley Jevons, che lo osservò nel 1865 con il carbone.</p>
+<p>A livello locale si fa sentire: un data center per l’IA consuma tanta elettricità quanto 100.000 famiglie, i più grandi in costruzione venti volte tanto. E l’enciclica Magnifica Humanitas nomina espressamente le conseguenze dell’IA sull’ambiente.</p>
+</div>
+</div>
+</section>
+<section class="band dark">
+<div class="wrap two">
+<div>
+<h2>L’economia di questa pagina</h2>
+<p class="big" id="ownV">da 2 a 20</p>
+<p class="bigsub">ore candela, stimate, per costruire tutte le pagine di questa serie</p>
+</div>
+<div>
+<p>Queste pagine sono nate in un lungo dialogo tra Marco Iannelli e Claude: ricerca, codice, immagini di prova, molti passaggi. Claude non può misurare il proprio consumo di elettricità, e Anthropic non pubblica numeri per richiesta.</p>
+<p>La risposta onesta è quindi un intervallo. Prendendo come base la stima indipendente di circa 76 Wh per sessione agentica, e considerando che questa sessione è stata lunga, si arriva grosso modo tra 0,1 e 1 kWh. Sono circa da 2 a 20 ore candela. Più o meno quanto da una a cinque ore di GTA su un PC da gioco.</p>
+<p>Se ne valga la pena non lo decide nessun contatore. Ma se qualcuno, dopo aver letto, pensa diversamente alla macchina. E poi, per una volta, mette giù il dispositivo.</p>
+</div>
+</div>
+</section>
+<section class="band candle">
+<div class="wrap">
+<p class="tt">Una candela brucia per circa un’ora a 50 watt. Non ha bisogno di data center, acqua di raffreddamento, server. Solo di qualcuno che la accenda.</p>
+<p class="tt2">Tutto torna.</p>
+</div>
+</section>
+<section class="band" style="padding-top:clamp(28px,4vw,56px)">
+<div class="wrap">
+<h2>Il percorso in sette passi</h2>
+<table class="idx">
+<thead><tr><th>Capitolo</th><th>La macchina</th><th>L’essere umano</th></tr></thead>
+<tbody>
+<tr><td><a href="index.html">Prologo</a></td><td>gira intorno al nucleo</td><td>«Only those who steer make it real.»</td></tr>
+<tr><td><a href="kapitel1.html">1 Il neurone</a></td><td>soppesa numeri</td><td>«Nessun automatismo.»</td></tr>
+<tr><td><a href="kapitel2.html">2 La rete</a></td><td>collega miliardi di bilance</td><td>«The process is a network, not a line.»</td></tr>
+<tr><td><a href="kapitel3.html">3 Imparare</a></td><td>scende a tentoni, passo dopo passo</td><td>Atrofia muscolare: chi delega il pensiero lo disimpara.</td></tr>
+<tr><td><a href="kapitel4.html">4 Dal mattone alla parola</a></td><td>scompone la lingua, offre mille possibilità</td><td>Il dialetto come segno di umanità. «Authorship is the refusal.»</td></tr>
+<tr><td><a href="kapitel5.html">5 Attention</a></td><td>distribuisce l’attenzione</td><td>«Stop being illuminated by your phone.»</td></tr>
+<tr><td><a href="kapitel6.html">6 Scala</a></td><td>diventa più veloce e più grande</td><td>«La velocità è possibile, se è guidata.»</td></tr>
+<tr><td><a href="kapitel7.html">7 L’essere umano</a></td><td>non è mai stata viva</td><td>L’essere umano porta la macchina. Tutto torna.</td></tr>
+<tr class="on"><td>Epilogo</td><td>consuma elettricità e acqua</td><td>Una candela, e qualcuno che la accende.</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<footer class="band">
+<div class="wrap src">
+<p>Fonti: Google, <a href="https://cloud.google.com/blog/products/infrastructure/measuring-the-environmental-impact-of-ai-inference">Measuring the environmental impact of AI inference</a> e <a href="https://arxiv.org/abs/2508.15734">articolo tecnico</a> (2025) · Sam Altman, The Gentle Singularity (2025), riportato da <a href="https://www.datacenterdynamics.com/en/news/sam-altman-chatgpt-queries-consume-034-watt-hours-of-electricity-and-0000085-gallons-of-water/">DCD</a> · IEA, <a href="https://www.iea.org/reports/energy-and-ai/executive-summary">Energy and AI</a> (2025) · Li, Yang, Islam, Ren, <a href="https://arxiv.org/abs/2304.03271">Making AI Less Thirsty</a> · Luccioni, Jernite, Strubell, Power Hungry Processing (2023), riportato da <a href="https://www.technologyreview.com/2023/12/01/1084189/making-an-image-with-generative-ai-uses-as-much-energy-as-charging-your-phone/">MIT Technology Review</a> · MIT Technology Review, <a href="https://www.technologyreview.com/2025/06/03/1117685/inside-the-tedious-effort-to-tally-ais-energy-appetite/">AI energy footprint</a> (2025) · IEA, George Kamiya, <a href="https://www.carbonbrief.org/factcheck-what-is-the-carbon-footprint-of-streaming-video-on-netflix/">Streaming factcheck</a> (2020) · <a href="https://www.computing.co.uk/news/2026/ai/new-dashboard-estimates-energy-consumption-of-claude-gpt-and-gemini">CLEER Benchmark</a> (2026) · NPL, <a href="https://www.npl.co.uk/measurement-at-home/candle-power">Candle power</a> · PC da gioco: dati dei produttori e stampa specializzata, da 300 a 500 W durante il gioco.</p>
+<p>Come pensa l’IA · Marco Iannelli · 2N2L · www.2n2l.de</p>
+</div>
+</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const WH_CANDLE=50,WUE=1.15;
+const AI=[
+{id:'p',n:'Richieste di testo',u:'pz.',min:0,max:200,step:1,v:20,wh:.3,ai:1},
+{id:'i',n:'Immagini IA',u:'pz.',min:0,max:50,step:1,v:4,wh:2.9,ai:1},
+{id:'s',n:'Ottimizzazioni di selfie nel cloud',u:'pz.',min:0,max:50,step:1,v:3,wh:2.9,ai:1},
+{id:'v',n:'Video IA, 5 secondi ciascuno',u:'pz.',min:0,max:10,step:1,v:0,wh:944,ai:1}];
+const SCR=[
+{id:'c',n:'Video di gatti in streaming',u:'min',min:0,max:240,step:5,v:30,wh:3,ai:0},
+{id:'g',n:'GTA su PC da gioco',u:'min',min:0,max:240,step:5,v:0,wh:6.67,ai:0}];
+const ALL=AI.concat(SCR);
+const PRE=[
+{n:'La mia giornata con l’IA',v:{p:20,i:4,s:3,v:0,c:30,g:0}},
+{n:'Una serata di video di gatti',v:{p:5,i:0,s:2,v:0,c:120,g:0}},
+{n:'Una serata di GTA',v:{p:0,i:0,s:0,v:0,c:0,g:180}},
+{n:'Febbre da video IA',v:{p:30,i:20,s:5,v:3,c:20,g:0}},
+{n:'Offline, come in chiesa',v:{p:0,i:0,s:0,v:0,c:0,g:0}}];
+const BARS=[
+{n:'Una richiesta di testo, mediana Gemini, misurata',wh:.24},
+{n:'Una richiesta di testo, media ChatGPT, dichiarata senza metodo',wh:.34},
+{n:'Un’immagine IA, Stable Diffusion XL, misura di laboratorio',wh:2.9},
+{n:'Un minuto di video di gatti in streaming',wh:3},
+{n:'Una candela, un’ora',wh:50,c:1},
+{n:'Sessione IA agentica, modello Claude più grande, stima',wh:76},
+{n:'Un’ora di streaming, IEA 2019',wh:180,lo:120,hi:240},
+{n:'Un’ora di GTA su PC da gioco',wh:400,lo:300,hi:500},
+{n:'Un video IA, 5 secondi, misura di laboratorio',wh:944,lo:7,hi:944}];
+const f=(v,d=1)=>v.toLocaleString('it-IT',{minimumFractionDigits:d,maximumFractionDigits:d});
+const fe=wh=>wh>=1000?f(wh/1000,2)+' kWh':f(wh,wh<1&&wh>0?2:wh<10?1:0)+' Wh';
+const S={};ALL.forEach(a=>S[a.id]=a.v);
+const row=a=>`<div class="row"><label for="r_${a.id}">${a.n}</label><output id="o_${a.id}"></output><input type="range" id="r_${a.id}" min="${a.min}" max="${a.max}" step="${a.step}" value="${a.v}"><small class="note">je ${a.u==='min'?'Minute':'pz.'} ≈ ${f(a.wh,a.wh<1?2:a.wh<10?1:0)} Wh</small></div>`;
+document.getElementById('inAI').innerHTML=AI.map(row).join('');
+document.getElementById('inScr').innerHTML=SCR.map(row).join('');
+document.getElementById('presets').innerHTML=PRE.map((p,i)=>`<button data-p="${i}">${p.n}</button>`).join('');
+const lmin=Math.log10(.1),lmax=Math.log10(2000),xp=v=>(Math.log10(v)-lmin)/(lmax-lmin)*100;
+document.getElementById('bars').innerHTML=BARS.map(b=>{const cm=b.wh/WH_CANDLE*60;const ct=cm<60?f(cm,cm<1?1:0)+' min. candela':f(b.wh/WH_CANDLE,1)+' ore candela';
+const rng=b.lo?`<s style="left:${xp(b.lo)}%;width:${xp(b.hi)-xp(b.lo)}%"></s>`:'';
+return `<div class="brow${b.c?' c':''}"><span class="bn">${b.n}</span><span class="bt">${rng}<i style="width:${xp(b.wh)}%"></i></span><span class="bv">${fe(b.wh)}</span><span class="bc">${ct}</span></div>`;}).join('')+`<div class="brow axis"><span class="bn"></span><span class="bt">${[.1,1,10,100,1000].map(t=>`<em style="left:${xp(t)}%">${t<1?'0,1':t>=1000?'1 k':t}</em>`).join('')}</span><span class="bv">Wh</span><span class="bc"></span></div>`;
+let G=null;
+const upd=()=>{let ai=0,rest=0;ALL.forEach(a=>{const w=S[a.id]*a.wh;a.ai?ai+=w:rest+=w;document.getElementById('o_'+a.id).textContent=S[a.id]+(a.u==='min'?' min':'');});
+const tot=ai+rest,ch=tot/WH_CANDLE;
+document.getElementById('outV').textContent=tot===0?'1':f(ch,ch<10?1:0);
+document.getElementById('outA').textContent=tot===0?'candela vera, senza elettricità':'ore candela · '+fe(tot);
+document.getElementById('sKI').textContent=fe(ai);document.getElementById('sRest').textContent=fe(rest);
+document.getElementById('sW').textContent=f(ai*WUE,0)+' ml';
+document.getElementById('mKI').style.width=(tot?ai/tot*100:0)+'%';
+if(G)G.set(tot===0?-1:ch);};
+ALL.forEach(a=>document.getElementById('r_'+a.id).addEventListener('input',e=>{S[a.id]=+e.target.value;upd();}));
+document.getElementById('presets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=PRE[+b.dataset.p];ALL.forEach(a=>{S[a.id]=p.v[a.id];document.getElementById('r_'+a.id).value=S[a.id];});upd();});
+document.querySelectorAll('.idx tbody tr').forEach(tr=>{['Capitolo','Macchina','Umano'].forEach((l,i)=>{if(tr.cells[i])tr.cells[i].dataset.l=l;});});
+const init3D=()=>{
+const T=THREE,box=document.getElementById('netBox'),lbl=document.getElementById('lbl');
+const cv=document.createElement('canvas');box.insertBefore(cv,box.firstChild);
+const R=new T.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+const sc=new T.Scene();sc.background=new T.Color(0x050505);sc.fog=new T.FogExp2(0x050505,.035);
+const cam=new T.PerspectiveCamera(40,1,.1,100);const grp=new T.Group();sc.add(grp);
+const sp=document.createElement('canvas');sp.width=sp.height=64;
+{const x=sp.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.35,'rgba(255,255,255,.55)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);}
+const tex=new T.CanvasTexture(sp);
+let seed=3;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const mk=(n,size)=>{const geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(new Float32Array(n*3),3));geo.setAttribute('color',new T.BufferAttribute(new Float32Array(n*3),3));const p=new T.Points(geo,new T.PointsMaterial({size,map:tex,vertexColors:true,transparent:true,depthWrite:false,blending:T.AdditiveBlending}));p.frustumCulled=false;grp.add(p);return p;};
+const COLS=10,ROWS=4,N=COLS*ROWS,DX=1.45,DZ=1.5,BP=160,FP=110;
+const pos=[];for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const h=.9+rnd()*.9;pos.push([(c-(COLS-1)/2)*DX+(rnd()-.5)*.25,(r-(ROWS-1)/2)*DZ+(rnd()-.5)*.25,h]);}
+const order=pos.map((p,i)=>i).sort((a,b)=>Math.hypot(pos[a][0],pos[a][1]*1.3)-Math.hypot(pos[b][0],pos[b][1]*1.3));
+const GY=-1.6;
+{const n=49*25,p=mk(n,.06),pa=p.geometry.attributes.position.array,ca=p.geometry.attributes.color.array;let q=0;for(let i=0;i<49;i++)for(let j=0;j<25;j++){pa[q*3]=-12+i*.5;pa[q*3+1]=GY;pa[q*3+2]=-6+j*.5;ca[q*3]=ca[q*3+1]=ca[q*3+2]=.16;q++;}}
+const body=mk(N*BP,.15),bb=new Float32Array(N*BP*3);
+for(let k=0;k<N;k++){const [x,z,h]=pos[k];for(let i=0;i<BP;i++){const q=k*BP+i,a=rnd()*Math.PI*2,top=rnd()<.2,rr=top?Math.sqrt(rnd())*.22:.22,y=top?h:rnd()*h;bb[q*3]=x+Math.cos(a)*rr;bb[q*3+1]=GY+y;bb[q*3+2]=z+Math.sin(a)*rr;}}
+body.geometry.attributes.position.array.set(bb);body.geometry.attributes.position.needsUpdate=true;
+const flame=mk(N*FP,.24),fb=new Float32Array(N*FP*3);
+for(let i=0;i<N*FP;i++){fb[i*3]=rnd();fb[i*3+1]=rnd()*Math.PI*2;fb[i*3+2]=rnd();}
+const halo=mk(N*24,.5),hb=new Float32Array(N*24*2);for(let i=0;i<N*24;i++){hb[i*2]=rnd()*Math.PI*2;hb[i*2+1]=rnd();}
+const span=c=>{const s=document.createElement('span');if(c)s.className=c;lbl.appendChild(s);return s;};
+const Lc=span('k');
+let lit=4.1,real=false,shown=0;
+const set=ch=>{real=ch<0;lit=real?1:ch;};
+const red=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let yaw=0,pitch=.32,drag=null,W=1,H=1;
+box.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,yaw,pitch};box.setPointerCapture(e.pointerId);box.style.cursor='grabbing';});
+box.addEventListener('pointermove',e=>{if(!drag)return;yaw=drag.yaw+(e.clientX-drag.x)*.008;pitch=Math.max(.05,Math.min(1.2,drag.pitch+(e.clientY-drag.y)*.006));});
+const end=()=>{drag=null;box.style.cursor='';};box.addEventListener('pointerup',end);box.addEventListener('pointercancel',end);
+const size=()=>{W=box.clientWidth;H=box.clientHeight;if(!W||!H)return;R.setSize(W,H,false);cam.aspect=W/H;const tn=Math.tan(20*Math.PI/180),dd=Math.max(7.6/(tn*cam.aspect),3.6/tn);cam.position.set(0,.6,dd);cam.lookAt(0,-.4,0);cam.updateProjectionMatrix();};
+const ro3=new ResizeObserver(size);ro3.observe(box);size();
+const v=new T.Vector3();
+const t0=performance.now();let prev=t0;
+const loop=now=>{const t=red?0:(now-t0)/1000,dt=Math.min(.05,(now-prev)/1000);prev=now;
+const tgt=Math.min(N,lit);shown+=red?(tgt-shown):(tgt-shown)*Math.min(1,dt*3);
+grp.rotation.y=yaw+(red||drag?0:Math.sin(t*.1)*.25);grp.rotation.x=pitch;
+const bc=body.geometry.attributes.color.array;
+const fp=flame.geometry.attributes.position.array,fc=flame.geometry.attributes.color.array;
+const hp=halo.geometry.attributes.position.array,hc=halo.geometry.attributes.color.array;
+for(let o=0;o<N;o++){const k=order[o],[x,z,h]=pos[k],on=Math.max(0,Math.min(1,shown-o)),gold=real&&o===0;
+const bl=.3+.6*on;for(let i=0;i<BP;i++){const q=k*BP+i;bc[q*3]=bl*.95;bc[q*3+1]=bl*.88;bc[q*3+2]=bl*.72;}
+const fl=red?0:Math.sin(t*9+k*1.7)*.06+Math.sin(t*23+k)*.03;
+for(let i=0;i<FP;i++){const q=k*FP+i,u=fb[q*3],a=fb[q*3+1],rr=.16*Math.sin(Math.PI*Math.pow(u,.6))*(1-u*.4)*fb[q*3+2]*on,hh=(.75+fl)*on;
+fp[q*3]=x+Math.cos(a)*rr+(red?0:Math.sin(t*6+k)*.02*u);fp[q*3+1]=GY+h+.05+u*hh;fp[q*3+2]=z+Math.sin(a)*rr;
+const w=1-u;fc[q*3]=on*(1);fc[q*3+1]=on*(.55+.4*w);fc[q*3+2]=on*(.08+.5*w*w);}
+for(let i=0;i<24;i++){const q=k*24+i,a=hb[q*2],rr=.25+.5*hb[q*2+1];hp[q*3]=x+Math.cos(a)*rr;hp[q*3+1]=GY+h+.2+(hb[q*2+1]-.5)*.4;hp[q*3+2]=z+Math.sin(a)*rr;const g=on*.14;hc[q*3]=g;hc[q*3+1]=g*.7;hc[q*3+2]=g*.2;}}
+body.geometry.attributes.color.needsUpdate=true;flame.geometry.attributes.position.needsUpdate=true;flame.geometry.attributes.color.needsUpdate=true;halo.geometry.attributes.position.needsUpdate=true;halo.geometry.attributes.color.needsUpdate=true;
+grp.updateMatrixWorld();
+Lc.textContent=real?'1 candela vera':lit>N?`${N} di ${f(lit,0)} candele`:(lit<1?'meno di una candela':'');
+v.set(0,GY+3.2,-(ROWS-1)/2*DZ).applyMatrix4(grp.matrixWorld).project(cam);Lc.style.left=((v.x+1)/2*W).toFixed(1)+'px';Lc.style.top=Math.max(18,(1-v.y)/2*H).toFixed(1)+'px';Lc.style.display=Lc.textContent?'':'none';
+R.render(sc,cam);requestAnimationFrame(loop);};
+requestAnimationFrame(loop);box.classList.add('ok');return {set};};
+try{if(window.THREE)G=init3D();}catch(err){G=null;}
+upd();
+}
+</script>
+</body>
+</html>

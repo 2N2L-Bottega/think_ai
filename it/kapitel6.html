@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+
+<html lang="it">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Come pensa l’IA 06</title>
+<link rel="alternate" hreflang="de" href="../kapitel6.html"><link rel="alternate" hreflang="en" href="../en/kapitel6.html"><link rel="alternate" hreflang="it" href="../it/kapitel6.html"><link rel="alternate" hreflang="pt" href="../pt/kapitel6.html">
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800&amp;display=swap" rel="stylesheet"/>
+<style>
+/* VOICE everyday learning, 2N2L studio: sachlich, klar, ein Gedanke pro Kapitel
+   IDEA Skalierung als Vehikel: Größe und Daten machen Tempo, aber nur wer lenkt, bleibt auf der Straße
+   PICTURE Punktwolken Straße, Fahrzeug aus Punkten, Datenströme, Steuerkraft schwindet beim Loslassen
+   COLOUR Weiß, Schwarz, Gelb FFC617 als Balken und Ergebnis, Cyan 00BFF5 für das Modell
+   TYPE Avenir Next (Fallback Nunito Sans), Versaltitel; Anton für die Kapitelfolie
+   LAYOUT Titel quer oben, Bild volle Breite, Regler darunter; Telefon: Titel, Bild, Regler */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0d0d);--ink:light-dark(#000000,#f2f2f2);--mute:light-dark(#5b5b5b,#a8a8a8);--rule:light-dark(#e2e2e2,#2a2a2a);--panel:light-dark(#f6f6f6,#171717);--y:#FFC617;--c:#00BFF5;--neg:light-dark(#000000,#f2f2f2)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Avenir Next","Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+.bar{height:14px;background:var(--y)}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2{font-weight:800;text-transform:uppercase;letter-spacing:-.01em;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,52px)}
+h2{font-size:clamp(22px,3vw,30px);margin-bottom:14px}
+.series{font-weight:800;font-size:15px;text-transform:uppercase;margin:0 0 10px;color:var(--mute)}
+.lede{font-size:17px;max-width:62ch;margin:14px 0 0}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end}
+.cap{background:var(--c);color:#fff;padding:14px 22px 10px;font-family:Anton,Impact,sans-serif;font-size:clamp(34px,5vw,56px);line-height:1}
+.cap small{display:block;font-family:"Avenir Next","Nunito Sans",sans-serif;font-weight:800;font-size:13px;letter-spacing:.02em;margin-bottom:4px}
+.stage{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:20px;margin-top:28px}
+.fig{position:relative;min-height:360px;border:1px solid var(--rule);background:var(--bg)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig3d{min-height:440px;background:#050505;border:0;overflow:hidden;touch-action:pan-y;cursor:grab}
+.fig3d>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.fig3d.ok>svg{display:none}
+.lbl{position:absolute;inset:0;pointer-events:none}
+.lbl span{position:absolute;transform:translate(-50%,-50%);color:#fff;font-weight:700;font-size:14px;white-space:nowrap;text-shadow:0 0 6px #000,0 0 2px #000}
+.lbl span.k{font-size:16px;font-weight:800;color:#FFC617}
+.drag{position:absolute;left:14px;bottom:12px;color:#9a9a9a;font-size:13px;pointer-events:none}
+.fig3d:not(.ok) .drag{display:none}
+.side{display:grid;grid-template-rows:auto minmax(0,1fr);gap:20px}
+.out{background:var(--y);color:#000;padding:18px 22px}
+.out .q{font-weight:800;text-transform:uppercase;font-size:14px}
+.out .v{font-family:Anton,Impact,sans-serif;font-size:clamp(56px,8vw,88px);line-height:1;margin-top:6px}
+.out .a{font-weight:600;font-size:16px}
+.curve{min-height:220px}
+svg text{font-family:"Avenir Next","Nunito Sans",sans-serif;font-size:14px;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.flow{stroke-dasharray:3 9;animation:fl 1.4s linear infinite}
+@keyframes fl{to{stroke-dashoffset:-24}}
+@media (prefers-reduced-motion:reduce){.flow{animation:none}}
+.ctrl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:20px}
+.pn{background:var(--panel);padding:16px 18px}
+.pn h3{margin:0 0 10px;font-size:14px;font-weight:800;text-transform:uppercase}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 4.2em;gap:10px;align-items:center;margin:6px 0}
+.row label{font-size:15px;font-weight:600}
+.row output{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.row input{grid-column:1/-1;width:100%}
+input[type=range]{appearance:none;height:44px;background:transparent;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:var(--ink)}
+input[type=range]::-moz-range-track{height:4px;background:var(--ink)}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:22px;height:22px;border-radius:50%;background:var(--y);border:2px solid #000;margin-top:-9px}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--y);border:2px solid #000}
+input[type=range]:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+button{font:inherit;font-weight:600;font-size:15px;min-height:44px;padding:8px 14px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{background:var(--panel)}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+.hint{font-size:14px;color:var(--mute);margin:10px 0 0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.merk{font-weight:800;font-size:clamp(22px,2.6vw,30px);line-height:1.2;text-transform:uppercase;margin:0}
+blockquote{margin:0;border-left:6px solid var(--c);padding:4px 0 4px 18px}
+blockquote p{font-size:20px;line-height:1.35;margin:0}
+blockquote .de{font-size:16px;color:var(--mute);margin-top:8px}
+cite{display:block;font-style:normal;font-size:14px;margin-top:10px;color:var(--mute)}
+.lvl{border-top:2px solid var(--ink)}
+details{border-bottom:1px solid var(--rule);padding:6px 0}
+summary{cursor:pointer;font-weight:800;text-transform:uppercase;font-size:16px;padding:12px 0;min-height:44px;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::after{content:"+";font-size:22px;line-height:1}
+details[open] summary::after{content:"−"}
+summary span{font-weight:600;text-transform:none;color:var(--mute);font-size:14px}
+.math{font-family:"Cambria Math","Latin Modern Math",Georgia,serif;font-size:clamp(18px,2.2vw,24px);overflow-x:auto;padding:10px 0;white-space:nowrap}
+.math b{color:var(--c);font-weight:400}
+.math i{font-style:italic}
+.live{font-variant-numeric:tabular-nums;font-size:15px;overflow-x:auto;white-space:nowrap;padding:8px 12px;background:var(--panel)}
+.time{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:8px}
+.time div{border-top:6px solid var(--ink);padding-top:10px}
+.time .yr{font-family:Anton,Impact,sans-serif;font-size:34px;line-height:1}
+.time p{margin:6px 0 0;font-size:15px}
+.human{background:var(--y);color:#000}
+.human cite,.human p{color:#000}
+.human blockquote p{font-size:18px}
+.idx{width:100%;border-collapse:collapse;font-size:16px}
+.idx th{text-align:left;font-size:13px;text-transform:uppercase;border-bottom:2px solid var(--ink);padding:8px 10px 8px 0}
+.idx td{border-bottom:1px solid var(--rule);padding:10px 10px 10px 0;vertical-align:top}
+.idx td:first-child{font-weight:800;white-space:nowrap}
+.idx tr.on td{background:var(--y);color:#000}
+.idx tr.on td:first-child{padding-left:8px}
+.next{background:var(--c);color:#fff}
+.idx a{color:inherit}
+.next h2{margin:0}
+.next p{margin:8px 0 0;max-width:62ch}
+.src{font-size:14px;color:var(--mute)}
+.src a{color:inherit}
+@media (max-width:860px){.stage{grid-template-columns:minmax(0,1fr)}.side{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);grid-template-rows:auto}.ctrl{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ctrl .pn:last-child{grid-column:1/-1}}
+@media (max-width:600px){.idx thead{display:none}.idx tr{display:grid;padding:8px 0;border-bottom:1px solid var(--rule)}.idx td{border:0;padding:2px 8px}.idx td:not(:first-child)::before{content:attr(data-l) ": ";font-weight:800}.top{grid-template-columns:minmax(0,1fr)}.cap{justify-self:start}.side{grid-template-columns:minmax(0,1fr)}.ctrl,.two,.time{grid-template-columns:minmax(0,1fr)}.ctrl .pn:last-child{grid-column:auto}.fig{min-height:300px}.fig3d{min-height:380px}}
+.no3d{position:absolute;inset:0;display:flex;align-items:center;padding:24px;color:#ccc}
+.fig3d.ok .no3d{display:none}
+.out .v{font-size:clamp(48px,7vw,80px)}
+.kmh{display:flex;align-items:baseline;gap:10px;margin-top:10px;border-top:2px solid #000;padding-top:8px}
+.kmh b{font-family:Anton,Impact,sans-serif;font-size:34px;font-weight:400;line-height:1}
+.kmh span{font-weight:600;font-size:15px}
+.st{font-weight:800;text-transform:uppercase;font-size:14px;margin-top:6px}
+.kraft{height:14px;background:var(--rule);position:relative;margin:10px 0 4px}
+.kraft i{position:absolute;left:0;top:0;bottom:0;background:var(--c);transition:width .2s}
+.kraft.low i{background:#d33}
+.steer{width:100%;margin-top:6px}
+.lbl span.c{color:#00BFF5}
+.lbl span.x{font-size:18px;font-weight:800;color:#FFC617}
+.vid{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:22px;align-items:start;margin-top:18px}
+.vid video{width:100%;aspect-ratio:9/16;background:#000;display:block;object-fit:cover}
+.th{list-style:none;padding:0;margin:0}
+.th li{font-size:18px;font-weight:600;line-height:1.35;padding:10px 0;border-top:1px solid #000}
+.th li:first-child{border-top:0;padding-top:0}
+@media (max-width:600px){.vid{grid-template-columns:minmax(0,1fr)}.vid video{max-width:260px}}
+.lang{display:flex;justify-content:flex-end;gap:8px;padding:10px max(5vw,16px) 0}.lang a{display:flex;align-items:center;gap:6px;min-height:44px;padding:6px 8px;border:2px solid transparent;color:var(--ink);text-decoration:none;font-weight:800;font-size:13px;text-transform:uppercase}.lang a svg{width:30px;height:20px;display:block;box-shadow:0 0 0 1px var(--rule)}.lang a[aria-current=page]{border-color:var(--ink)}.lang a:hover{background:var(--panel)}.lang a:focus-visible{outline:3px solid var(--c);outline-offset:2px}@media (max-width:600px){.lang a span{display:none}}
+</style>
+</head>
+<body>
+<div class="bar"></div>
+<nav class="lang" aria-label="Sprache · Language · Lingua · Língua"><a href="../kapitel6.html" hreflang="de" lang="de" aria-label="Deutsch"><svg viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#000"/><rect y="6.67" width="30" height="6.67" fill="#DD0000"/><rect y="13.33" width="30" height="6.67" fill="#FFCE00"/></svg><span>de</span></a><a href="../en/kapitel6.html" hreflang="en" lang="en" aria-label="English"><svg viewBox="0 0 60 40" aria-hidden="true"><clipPath id="ukc"><rect width="60" height="40"/></clipPath><g clip-path="url(#ukc)"><rect width="60" height="40" fill="#012169"/><path d="M0,0 60,40M60,0 0,40" stroke="#fff" stroke-width="8"/><path d="M0,0 60,40M60,0 0,40" stroke="#C8102E" stroke-width="3"/><path d="M30,0V40M0,20H60" stroke="#fff" stroke-width="12"/><path d="M30,0V40M0,20H60" stroke="#C8102E" stroke-width="7"/></g></svg><span>en</span></a><a href="../it/kapitel6.html" hreflang="it" lang="it" aria-label="Italiano" aria-current="page"><svg viewBox="0 0 30 20" aria-hidden="true"><rect width="10" height="20" fill="#009246"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#CE2B37"/></svg><span>it</span></a><a href="../pt/kapitel6.html" hreflang="pt" lang="pt" aria-label="Português"><svg viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#FF0000"/><rect width="12" height="20" fill="#006600"/><circle cx="12" cy="10" r="4.2" fill="#FFCC00" stroke="#fff" stroke-width=".6"/><circle cx="12" cy="10" r="2.4" fill="#FF0000"/></svg><span>pt</span></a></nav>
+<header class="band">
+<div class="wrap">
+<div class="top">
+<div>
+<p class="series"><a href="index.html" style="color:inherit">Come pensa l’IA · e dove resta l’umano</a></p>
+<h1>Scala:<br/>400 chilometri all’ora</h1>
+<p class="lede">Più parametri, più dati, più potenza di calcolo: l’errore scende secondo una legge sorprendentemente semplice. La macchina diventa più veloce. <b>Gira le manopole, e poi lascia il volante.</b></p>
+</div>
+<div class="cap"><small>CAPITOLO</small>6 / 7</div>
+</div>
+<div class="stage">
+<div aria-label="Un veicolo di punti percorre una strada tortuosa di punti luminosi, flussi di dati sfrecciano accanto. Dimensione e velocità del veicolo crescono con le manopole. Se si lascia il volante, prosegue dritto e alla curva successiva esce di strada." class="fig fig3d" id="netBox" role="img"><div class="lbl" id="lbl"></div><div class="drag">Trascina per ruotare</div><div class="no3d">La vista spaziale richiede WebGL. Tachimetro, curva e formula a destra mostrano gli stessi valori.</div></div>
+<div class="side">
+<div aria-live="polite" class="out">
+<div class="q">Errore previsto</div>
+<div class="v" id="outV">2,00</div>
+<div class="a" id="outA">più è piccolo, meglio il modello azzecca la parola successiva</div>
+<div class="kmh"><b id="kmh">0</b><span>km/h</span><span id="flop" style="margin-left:auto"></span></div>
+<div class="st" id="st">Stai guidando tu</div>
+</div>
+<div class="fig curve"><svg aria-label="Errore rispetto alla quantità di calcolo, logaritmico" id="curve" preserveaspectratio="none" viewbox="0 0 400 240"></svg></div>
+</div>
+</div>
+<div class="ctrl">
+<div class="pn">
+<h3>Dimensione</h3>
+<div class="row"><label for="rN">Parametri <i>N</i></label><output id="oN"></output><input id="rN" max="12" min="8" step="0.05" type="range" value="10.85"/></div>
+<div class="row"><label for="rD">Dati di addestramento <i>D</i>, token</label><output id="oD"></output><input id="rD" max="13.5" min="9" step="0.05" type="range" value="13.15"/></div>
+</div>
+<div class="pn">
+<h3>Modelli reali</h3>
+<div class="seg" id="pres"></div>
+<p class="hint">Dimensioni e quantità di dati secondo le pubblicazioni. L’errore è la previsione della formula, non un valore misurato.</p>
+</div>
+<div class="pn">
+<h3>Al volante</h3>
+<button aria-pressed="true" class="steer" id="bSteer">Lascia il volante</button>
+<div class="row" style="margin-top:12px"><label>Forza di guida</label><output id="oK">100 %</output></div>
+<div class="kraft" id="kraft"><i style="width:100%"></i></div>
+<p class="hint">Chi lascia perde forza. Tornati al volante, ritorna solo lentamente.</p>
+</div>
+</div>
+<p class="hint">Il tachimetro è un’immagine: converte la quantità di calcolo <i>C</i> ≈ 6 · <i>N</i> · <i>D</i> su una scala fino a 400 km/h. La curva e l’errore seguono la formula di Hoffmann e colleghi, 2022.</p>
+</div>
+</header>
+<section class="band" style="border-top:1px solid var(--rule)">
+<div class="wrap two">
+<div>
+<h2>Il concetto chiave</h2>
+<p class="merk">La dimensione rende la macchina migliore, ma mai infallibile. E non si guida mai da sola.</p>
+</div>
+<div>
+<h2>La citazione</h2>
+<blockquote>
+<p>„general methods that leverage computation are ultimately the most effective, and by a large margin“</p>
+<p class="de">I metodi generali che sfruttano la potenza di calcolo sono alla fine i più efficaci, e di gran lunga.</p>
+<cite>Richard Sutton, «The Bitter Lesson», 13 marzo 2019</cite>
+</blockquote>
+</div>
+</div>
+</section>
+<section class="band human">
+<div class="wrap two">
+<div>
+<h2>L’essere umano al centro</h2>
+<p class="merk">La velocità è possibile, se è guidata.</p>
+<cite>Marco Iannelli, tesi del veicolo</cite>
+<div class="vid">
+<video controls="" playsinline="" poster="../vehikel.jpg" preload="metadata" src="../vehikel.mp4"></video>
+<ul class="th">
+<li>„400 kilometers per hour. AI is a vehicle for our thoughts.“</li>
+<li>„New records are possible, so is flying off the road.“</li>
+<li>„Let go of the wheel and you lose your strength, muscle atrophy of the mind.“</li>
+<li>„Only those who steer make it real.“</li>
+</ul>
+</div>
+<cite>Marco Iannelli, video «Il Veicolo», 2026. «This video was made by AI. I did the steering.»</cite>
+</div>
+<div>
+<p>Le leggi di scala sono la formula più sobria di questa serie e insieme la più gravida di conseguenze. Promettono: chi investe più potenza di calcolo ottiene in modo affidabile un modello migliore. Da qui è nata la corsa a cui stiamo assistendo, con data center grandi come quartieri.</p>
+<p>Per l’essere umano significa: il veicolo diventa ogni anno più veloce. Nuovi record sono possibili, progetti in minuti, varianti in secondi. Ma a 400 chilometri all’ora la strada non perdona nulla. Un attimo senza mani sul volante, e decide la curva successiva.</p>
+<p>Puoi provarlo sopra. A bassa velocità il veicolo lasciato a sé resta a lungo sulla strada. Alla massima velocità vola fuori alla prima curva. E chi lascia troppo a lungo ha poi meno forza per guidare. È l’atrofia muscolare del pensiero: non è la macchina a indebolirsi, siamo noi.</p>
+</div>
+</div>
+</section>
+<section class="band">
+<div class="wrap lvl">
+<details open="">
+<summary>Livello 1 · A parole <span>per tutti</span></summary>
+<p>Tre leve rendono migliore un modello linguistico: più pesi nella rete, più testo da cui imparare e più potenza di calcolo per l’addestramento. I ricercatori hanno addestrato centinaia di modelli di dimensioni diverse e hanno trovato qualcosa di sorprendente: l’errore non scende a caso, ma lungo una curva liscia e prevedibile. Si può quindi calcolare quanto sarà buono un modello prima di costruirlo. Ma la curva ha due trappole. Ogni ulteriore progresso costa molte volte di più. E si avvicina a un limite sotto cui nessuna dimensione arriva: il residuo di imprevedibilità che la lingua stessa possiede.</p>
+</details>
+<details>
+<summary>Livello 2 · La formula <span>con i tuoi valori</span></summary>
+<div class="math"><i>L</i>(<b><i>N</i></b>, <b><i>D</i></b>) = <i>E</i> + <i>A</i> / <b><i>N</i></b><sup><i>α</i></sup> + <i>B</i> / <b><i>D</i></b><sup><i>β</i></sup></div>
+<div class="live" id="live1"></div>
+<div class="live" id="live2" style="margin-top:6px"></div>
+<p><b><i>N</i></b> è il numero dei parametri, cioè i pesi del capitolo 1. <b><i>D</i></b> è il numero di token del capitolo 4 con cui si addestra. <i>E</i> = 1,69 è il resto che nessun modello elimina. Le due frazioni diminuiscono al crescere di <i>N</i> e <i>D</i>, ma lentamente: gli esponenti <i>α</i> = 0,34 e <i>β</i> = 0,28 sono piccoli. La quantità di calcolo dell’addestramento è circa <i>C</i> ≈ 6 · <i>N</i> · <i>D</i> operazioni.</p>
+</details>
+<details>
+<summary>Livello 3 · Per studenti <span>Ottimo, controversie, limiti</span></summary>
+<p><b>L’ottimo.</b> Con un budget fisso <i>C</i> esiste una ripartizione migliore tra dimensione e dati. Hoffmann e colleghi scoprirono nel 2022: parametri e token dovrebbero crescere nella stessa proporzione, circa 20 token per parametro. Il loro modello Chinchilla, con 70 miliardi di parametri e 1,4 bilioni di token, batté Gopher, quattro volte più grande, a parità di budget. Molti modelli precedenti erano quindi troppo grandi e addestrati troppo poco. La curva gialla nel grafico è questa ripartizione migliore.</p>
+<p><b>Volutamente sovradimensionato.</b> Oggi si addestra spesso ben oltre l’ottimo, per esempio Llama 3 con 70 miliardi di parametri su circa 15 bilioni di token, oltre 200 per parametro. Un modello più piccolo, addestrato più a lungo, costa meno nell’uso. L’addestramento è unico, l’uso è quotidiano.</p>
+<p><b>I numeri sono controversi.</b> Nel 2020 Kaplan e colleghi di OpenAI avevano trovato altri esponenti e raccomandato modelli più grandi. Nel 2024 Epoch AI ha ricalcolato l’adattamento di Chinchilla ottenendo valori diversi per <i>E</i> e <i>β</i>. La forma della legge è considerata solida, le costanti esatte no.</p>
+<p><b>Rendimenti decrescenti.</b> Per dimezzare la parte dell’errore legata alla dimensione servono 2<sup>1/0,34</sup> ≈ 7,7 volte più parametri. Ogni passo in basso costa ordini di grandezza in più di energia, vedi epilogo.</p>
+<p><b>Ciò che la curva non mostra.</b> L’errore misura quanto bene viene azzeccata la parola successiva, non se una risposta è vera, buona o bella. Se con la dimensione emergano di colpo nuove capacità, o se sia un effetto del metodo di misura, è oggetto di vivace dibattito. E la quantità di testo umano di qualità è finita.</p>
+</details>
+</div>
+</section>
+<section class="band" style="padding-top:0">
+<div class="wrap">
+<h2>Da dove viene</h2>
+<div class="time">
+<div><div class="yr">2017</div><p>Un gruppo di Baidu guidato da Joel Hestness mostra: l’errore delle reti scende con la quantità di dati secondo una legge di potenza. La scala diventa prevedibile.</p></div>
+<div><div class="yr">2020</div><p>Jared Kaplan e colleghi di OpenAI misurano la legge per i modelli linguistici su sette ordini di grandezza. Poco dopo esce GPT-3 con 175 miliardi di parametri.</p></div>
+<div><div class="yr">2022</div><p>Jordan Hoffmann e colleghi di DeepMind correggono la ripartizione: tanto nella dimensione quanto nei dati. Chinchilla diventa il riferimento.</p></div>
+</div>
+</div>
+</section>
+<section class="band" style="padding-top:0">
+<div class="wrap">
+<h2>Il percorso in sette passi</h2>
+<table class="idx">
+<thead><tr><th>Capitolo</th><th>La macchina</th><th>L’essere umano</th></tr></thead>
+<tbody>
+<tr><td><a href="index.html">Prologo</a></td><td>gira intorno al nucleo</td><td>«Only those who steer make it real.»</td></tr>
+<tr><td><a href="kapitel1.html">1 Il neurone</a></td><td>soppesa numeri</td><td>«Nessun automatismo.»</td></tr>
+<tr><td><a href="kapitel2.html">2 La rete</a></td><td>collega miliardi di bilance</td><td>«The process is a network, not a line.»</td></tr>
+<tr><td><a href="kapitel3.html">3 Imparare</a></td><td>scende a tentoni, passo dopo passo</td><td>Atrofia muscolare: chi delega il pensiero lo disimpara.</td></tr>
+<tr><td><a href="kapitel4.html">4 Dal mattone alla parola</a></td><td>scompone la lingua, offre mille possibilità</td><td>Il dialetto come segno di umanità. «Authorship is the refusal.»</td></tr>
+<tr><td><a href="kapitel5.html">5 Attention</a></td><td>distribuisce l’attenzione</td><td>«Stop being illuminated by your phone.»</td></tr>
+<tr class="on"><td>6 Scala</td><td>diventa più veloce e più grande</td><td>«La velocità è possibile, se è guidata.»</td></tr>
+<tr><td><a href="kapitel7.html">7 L’essere umano</a></td><td>non è mai stata viva</td><td>L’essere umano porta la macchina. Tutto torna.</td></tr>
+<tr><td><a href="epilog.html">Epilogo</a></td><td>consuma elettricità e acqua</td><td>Una candela, e qualcuno che la accende.</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="band next">
+<div class="wrap">
+<h2><a href="kapitel7.html" style="color:inherit">Capitolo 7 · L’essere umano</a></h2>
+<p>La macchina ora ha tutto: neuroni, rete, apprendimento, lingua, attenzione, dimensione. Una cosa non l’ha mai avuta. La Pietà senza lutto.</p>
+</div>
+</section>
+<footer class="band">
+<div class="wrap src">
+<p>Fonti: J. Hoffmann e colleghi, <a href="https://arxiv.org/abs/2203.15556">Training Compute-Optimal Large Language Models</a>, 2022 · J. Kaplan e colleghi, <a href="https://arxiv.org/abs/2001.08361">Scaling Laws for Neural Language Models</a>, 2020 · T. Besiroglu e colleghi, Epoch AI, <a href="https://arxiv.org/abs/2404.10102">Chinchilla Scaling: A replication attempt</a>, 2024 · J. Hestness e colleghi, <a href="https://arxiv.org/abs/1712.00409">Deep Learning Scaling is Predictable, Empirically</a>, 2017 · R. Sutton, <a href="http://www.incompleteideas.net/IncIdeas/BitterLesson.html">The Bitter Lesson</a>, 2019 · T. Brown e colleghi, <a href="https://arxiv.org/abs/2005.14165">Language Models are Few-Shot Learners</a> (GPT-3), 2020 · Meta, <a href="https://ai.meta.com/blog/meta-llama-3/">Llama 3</a>, 2024. I valori di errore dei modelli sono previsioni della formula, non misure.</p>
+<p>Come pensa l’IA · Marco Iannelli · 2N2L · www.2n2l.de</p>
+</div>
+</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const E=1.69,A=406.4,B=410.7,AL=.34,BE=.28;
+const Lf=(lN,lD)=>E+A/Math.pow(10,lN*AL)+B/Math.pow(10,lD*BE);
+const PRE=[{n:'GPT-3, 2020',N:Math.log10(175e9),D:Math.log10(300e9)},{n:'Chinchilla, 2022',N:Math.log10(70e9),D:Math.log10(1.4e12)},{n:'Llama 3 70B, 2024',N:Math.log10(70e9),D:Math.log10(15e12)},{n:'Piccolissimo',N:8,D:9.4}];
+const S={lN:10.85,lD:13.15,hands:true,k:1,crash:false};
+const rN=document.getElementById('rN'),rD=document.getElementById('rD');S.lN=PRE[2].N;S.lD=PRE[2].D;rN.value=S.lN;rD.value=S.lD;
+const com=(v,d=2)=>v.toFixed(d).replace('.',',');
+const SUP='⁰¹²³⁴⁵⁶⁷⁸⁹';const sup=n=>String(n).split('').map(c=>SUP[+c]).join('');
+const sci=l=>{const e=Math.floor(l+1e-9),m=Math.pow(10,l-e);return com(m,1)+' × 10'+sup(e);};
+const human=l=>{const v=Math.pow(10,l);if(v>=1e12)return com(v/1e12,v>=1e13?0:1)+' bln';if(v>=1e9)return com(v/1e9,v>=1e10?0:1)+' mld';return com(v/1e6,0)+' mln';};
+const kmhOf=(lN,lD)=>{const lC=Math.log10(6)+lN+lD;return Math.round(Math.max(0,Math.min(1,(lC-17.5)/8.78))*400);};
+document.getElementById('pres').innerHTML=PRE.map((p,i)=>`<button data-p="${i}" aria-pressed="false">${p.n}</button>`).join('');
+const svg=document.getElementById('curve'),NS='http://www.w3.org/2000/svg';
+const X0=18,X1=27,Y0=1.5,Y1=3.9,px=lC=>40+(lC-X0)/(X1-X0)*345,py=L=>12+(Y1-L)/(Y1-Y0)*196;
+const front=[];for(let lC=X0;lC<=X1+1e-9;lC+=.1){let best=9;for(let lN=6;lN<=14;lN+=.02){const lD=lC-Math.log10(6)-lN;best=Math.min(best,Lf(lN,lD));}front.push([lC,best]);}
+const el=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);svg.appendChild(e);return e;};
+el('line',{x1:40,y1:208,x2:385,y2:208,stroke:'currentColor','stroke-width':1.5});el('line',{x1:40,y1:12,x2:40,y2:208,stroke:'currentColor','stroke-width':1.5});
+[18,20,22,24,26].forEach(l=>{el('text',{x:px(l),y:228,'text-anchor':'middle'}).textContent='10'+sup(l);});
+[2,3].forEach(L=>{el('text',{x:34,y:py(L)+5,'text-anchor':'end'}).textContent=String(L);});
+el('line',{x1:40,y1:py(E),x2:385,y2:py(E),stroke:'#00BFF5','stroke-width':2,'stroke-dasharray':'6 6'});
+el('text',{x:48,y:py(E)-8}).textContent='Limite E = 1,69';
+el('path',{d:'M'+front.map(([c,L])=>px(c).toFixed(1)+','+py(Math.min(Y1,L)).toFixed(1)).join(' L'),fill:'none',stroke:'#FFC617','stroke-width':4});
+el('text',{x:60,y:30}).textContent='Errore';el('text',{x:385,y:198,'text-anchor':'end'}).textContent='Calcolo C';
+const dot=el('circle',{r:8,fill:'currentColor'});svg.style.color='var(--ink)';
+let G=null;
+const upd=()=>{const L=Lf(S.lN,S.lD),lC=Math.log10(6)+S.lN+S.lD,kmh=kmhOf(S.lN,S.lD);
+document.getElementById('oN').textContent=human(S.lN);document.getElementById('oD').textContent=human(S.lD);
+document.getElementById('outV').textContent=com(L);document.getElementById('kmh').textContent=kmh;document.getElementById('flop').textContent=sci(lC)+' operazioni';
+dot.setAttribute('cx',px(Math.min(X1,lC)).toFixed(1));dot.setAttribute('cy',py(Math.min(Y1,L)).toFixed(1));
+const a=A/Math.pow(10,S.lN*AL),b=B/Math.pow(10,S.lD*BE);
+document.getElementById('live1').textContent=`L = 1,69 + 406,4 / (${sci(S.lN)})^0,34 + 410,7 / (${sci(S.lD)})^0,28 = 1,69 + ${com(a,3)} + ${com(b,3)} = ${com(L,3)}`;
+document.getElementById('live2').textContent=`C ≈ 6 · N · D = ${sci(lC)} operazioni   ·   D / N = ${com(Math.pow(10,S.lD-S.lN),0)} token per parametro (ottimo secondo Chinchilla ≈ 20)`;
+document.querySelectorAll('#pres button').forEach((b,i)=>b.setAttribute('aria-pressed',String(Math.abs(PRE[i].N-S.lN)<.03&&Math.abs(PRE[i].D-S.lD)<.03)));
+if(G)G.set(S.lN,S.lD,kmh);};
+rN.addEventListener('input',()=>{S.lN=+rN.value;upd();});rD.addEventListener('input',()=>{S.lD=+rD.value;upd();});
+document.getElementById('pres').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=PRE[+b.dataset.p];S.lN=p.N;S.lD=p.D;rN.value=p.N;rD.value=p.D;upd();});
+const bS=document.getElementById('bSteer'),stEl=document.getElementById('st');
+const setHands=on=>{S.hands=on;bS.setAttribute('aria-pressed',String(on));bS.textContent=on?'Lascia il volante':'Mani sul volante';if(on&&S.crash){S.crash=false;if(G)G.reset();}if(G)G.hands(on);status();};
+const status=()=>{stEl.textContent=S.crash?'Uscito di strada':S.hands?'Stai guidando tu':'Pilota automatico: nessuno guida';};
+bS.addEventListener('click',()=>setHands(!S.hands));
+const kEl=document.getElementById('oK'),kBar=document.getElementById('kraft');
+const showK=()=>{kEl.textContent=Math.round(S.k*100)+' %';kBar.firstElementChild.style.width=(S.k*100).toFixed(1)+'%';kBar.classList.toggle('low',S.k<.5);};
+const onCrash=()=>{S.crash=true;S.hands=false;bS.setAttribute('aria-pressed','false');bS.textContent='Mani sul volante';status();};
+document.querySelectorAll('.idx tbody tr').forEach(tr=>{['Capitolo','Macchina','Umano'].forEach((l,i)=>{if(tr.cells[i])tr.cells[i].dataset.l=l;});});
+const init3D=()=>{
+const T=THREE,box=document.getElementById('netBox'),lbl=document.getElementById('lbl');
+const cv=document.createElement('canvas');box.insertBefore(cv,box.firstChild);
+const R=new T.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+const sc=new T.Scene();sc.background=new T.Color(0x050505);sc.fog=new T.FogExp2(0x050505,.022);
+const cam=new T.PerspectiveCamera(46,1,.1,200);const grp=new T.Group();sc.add(grp);
+const sp=document.createElement('canvas');sp.width=sp.height=64;
+{const x=sp.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.35,'rgba(255,255,255,.55)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);}
+const tex=new T.CanvasTexture(sp);
+let seed=6;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const mk=(n,size)=>{const geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(new Float32Array(n*3),3));geo.setAttribute('color',new T.BufferAttribute(new Float32Array(n*3),3));const p=new T.Points(geo,new T.PointsMaterial({size,map:tex,vertexColors:true,transparent:true,depthWrite:false,blending:T.AdditiveBlending}));p.frustumCulled=false;grp.add(p);return p;};
+const Z0=-80,ZL=88,RW=2.4;
+const Xr=w=>3.4*Math.sin(w*.045)+1.7*Math.sin(w*.11+1);const dXr=w=>3.4*.045*Math.cos(w*.045)+1.7*.11*Math.cos(w*.11+1);
+const EN=2*176,edge=mk(EN,.17),eb=new Float32Array(EN);for(let i=0;i<EN;i++)eb[i]=(i>>1)*.5;
+const DN=700,dash=mk(DN,.14),db=new Float32Array(DN);for(let i=0;i<DN;i++){const seg=Math.floor(i/14),j=i%14;db[i]=seg*4+j*.16;}
+const RN=4200,surf=mk(RN,.09),rb=new Float32Array(RN*2);for(let i=0;i<RN;i++){rb[i*2]=rnd()*ZL;rb[i*2+1]=(rnd()*2-1)*RW*3.2;}
+const FN=2600,flow=mk(FN,.13),fb=new Float32Array(FN*4);for(let i=0;i<FN;i++){fb[i*4]=rnd()*ZL;const side=rnd()<.5?-1:1;fb[i*4+1]=side*(RW+1.2+rnd()*7);fb[i*4+2]=.3+rnd()*4.5;fb[i*4+3]=rnd();}
+const CN=4600,car=mk(CN,.11),cb=new Float32Array(CN*3),cc0=new Float32Array(CN*3),cvel=new Float32Array(CN*3),cpos=new Float32Array(CN*3);
+const sg=(a,e)=>Math.sign(a)*Math.pow(Math.abs(a),e);
+for(let i=0;i<CN;i++){let x,y,z,c;const r0=rnd(),th=rnd()*Math.PI*2,co=Math.cos(th),si=Math.sin(th);
+if(r0<.1){const wi=Math.floor(rnd()*4);x=(wi&1?.86:-.86)+(rnd()-.5)*.16;z=(wi&2?1.15:-1.2)+co*.3;y=.3+si*.3;c=[.4,.4,.45];}
+else if(r0<.34){const u=-.45+rnd()*.8,pl=Math.pow(Math.max(0,1-Math.pow(Math.abs((u+.05)/.42),3)),.5);x=sg(co,.5)*.62*pl;y=.66+Math.pow(Math.max(0,si),.6)*.4*pl;z=u*1.9;c=[.85,.97,1];}
+else{const u=rnd()*2-1,pl=Math.pow(Math.max(0,1-Math.pow(Math.abs(u),5)),.3);x=sg(co,.4)*.85*pl;y=.42+sg(si,.4)*.26*pl;z=u*1.9;c=[.35,.8,1];if(u>.9&&Math.abs(x)>.35&&y>.4)c=[1,.78,.1];if(u<-.9&&Math.abs(x)>.35&&y>.4)c=[1,1,1];}
+cb[i*3]=x;cb[i*3+1]=y;cb[i*3+2]=z;cc0[i*3]=c[0];cc0[i*3+1]=c[1];cc0[i*3+2]=c[2];}
+let sN=1,spd=10,s=0,vx=0,hd=0,hands=true,crash=0,lnum=0,ldum=0;
+const span=c=>{const e=document.createElement('span');if(c)e.className=c;lbl.appendChild(e);return e;};
+const Lcar=span('c'),Ldat=span(),Lx=span('x');
+const set=(lN,lD,kmh)=>{sN=.6+(lN-8)/4*.85;spd=kmh/400*30;lnum=lN;ldum=lD;Lcar.textContent='Modello · '+human(lN)+' parametri';Ldat.textContent='Dati · '+human(lD)+' token';};
+const reset=()=>{vx=Xr(s);hd=0;crash=0;};
+const handsF=on=>{hands=on;if(!on)hd=dXr(s);};
+let yaw=0,pitch=0,drag=null,Wd=1,H=1;
+box.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,yaw,pitch};box.setPointerCapture(e.pointerId);box.style.cursor='grabbing';});
+box.addEventListener('pointermove',e=>{if(!drag)return;yaw=Math.max(-.9,Math.min(.9,drag.yaw+(e.clientX-drag.x)*.006));pitch=Math.max(-.25,Math.min(.35,drag.pitch+(e.clientY-drag.y)*.004));});
+const end=()=>{drag=null;box.style.cursor='';};box.addEventListener('pointerup',end);box.addEventListener('pointercancel',end);
+const size=()=>{Wd=box.clientWidth;H=box.clientHeight;if(!Wd||!H)return;R.setSize(Wd,H,false);cam.aspect=Wd/H;cam.fov=cam.aspect<1?60:46;cam.updateProjectionMatrix();};
+const ro3=new ResizeObserver(size);ro3.observe(box);size();
+const red=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const v=new T.Vector3();
+const place=(e,p)=>{v.set(p[0],p[1],p[2]).applyMatrix4(grp.matrixWorld).project(cam);e.style.display=v.z<1?e.style.display:'none';e.style.left=((v.x+1)/2*Wd).toFixed(1)+'px';e.style.top=((1-v.y)/2*H).toFixed(1)+'px';};
+const md=(a,m)=>((a%m)+m)%m;
+let prev=performance.now(),kt=0;reset();
+const loop=now=>{const dt=Math.min(.05,(now-prev)/1000);prev=now;const t=now/1000;
+const ds=red?0:spd*dt;if(!crash||crash<1)s+=ds*(crash?.3:1);
+const Xs=Xr(s);
+if(!crash){if(hands){const rate=8*S.k;vx+=(Xs-vx)*Math.min(1,dt*rate);S.k=Math.min(1,S.k+dt*.025);}else{vx+=hd*ds;S.k=Math.max(.15,S.k-dt*.09);}
+if(Math.abs(vx-Xs)>RW+.5){crash=.001;for(let i=0;i<CN;i++){const d=[cb[i*3],cb[i*3+1]-.4,cb[i*3+2]];cvel[i*3]=d[0]*1.4+(rnd()-.5)*2+(vx>Xs?1.6:-1.6);cvel[i*3+1]=1+rnd()*3.2;cvel[i*3+2]=d[2]*1.2+(rnd()-.5)*2;cpos[i*3]=cb[i*3]*sN;cpos[i*3+1]=cb[i*3+1]*sN;cpos[i*3+2]=cb[i*3+2]*sN;}onCrash();}}
+else crash=Math.min(1,crash+dt*.5);
+kt+=dt;if(kt>.1){kt=0;showK();}
+const off=vx-Xs;
+cam.position.set(off*(crash?.8:.45)+3.4+Math.sin(yaw)*11,3.1+pitch*8,Math.cos(yaw)*10.5);cam.lookAt(off*(crash?.85:.55),.5,-7);
+const ea=edge.geometry.attributes.position.array,ec=edge.geometry.attributes.color.array;
+for(let i=0;i<EN;i++){const z=Z0+md(eb[i]+s,ZL),side=i&1?1:-1;ea[i*3]=Xr(s-z)-Xs+side*RW;ea[i*3+1]=.02;ea[i*3+2]=z;const b=.75;ec[i*3]=b;ec[i*3+1]=b;ec[i*3+2]=b;}
+const da=dash.geometry.attributes.position.array,dc=dash.geometry.attributes.color.array;
+for(let i=0;i<DN;i++){const z=Z0+md(db[i]+s,ZL);da[i*3]=Xr(s-z)-Xs;da[i*3+1]=.02;da[i*3+2]=z;dc[i*3]=1;dc[i*3+1]=.78;dc[i*3+2]=.09;}
+const ra=surf.geometry.attributes.position.array,rc=surf.geometry.attributes.color.array;
+for(let i=0;i<RN;i++){const z=Z0+md(rb[i*2]+s,ZL),l=rb[i*2+1],on=Math.abs(l)<RW;ra[i*3]=Xr(s-z)-Xs+l;ra[i*3+1]=0;ra[i*3+2]=z;const b=on?.22:.08;rc[i*3]=b;rc[i*3+1]=b;rc[i*3+2]=b*1.1;}
+const fa=flow.geometry.attributes.position.array,fc=flow.geometry.attributes.color.array,fr=.12+(ldum-9)/4.5*.88;
+for(let i=0;i<FN;i++){const z=Z0+md(fb[i*4]+s*1.35,ZL),on=fb[i*4+3]<fr;fa[i*3]=Xr(s-z)-Xs+fb[i*4+1];fa[i*3+1]=on?fb[i*4+2]:-50;fa[i*3+2]=z;const b=on?.55:0;fc[i*3]=b*.6;fc[i*3+1]=b*.85;fc[i*3+2]=b;}
+const ca=car.geometry.attributes.position.array,cc=car.geometry.attributes.color.array,tilt=hands&&!crash?Math.max(-.3,Math.min(.3,(Xs-vx)*.4)):(crash?0:-.08*Math.sign(off));
+for(let i=0;i<CN;i++){if(crash){cvel[i*3+1]-=9*dt*.6;cpos[i*3]+=cvel[i*3]*dt*.6;cpos[i*3+1]=Math.max(0,cpos[i*3+1]+cvel[i*3+1]*dt*.6);if(cpos[i*3+1]<=0){cvel[i*3]*=.9;cvel[i*3+2]*=.9;cvel[i*3+1]=0;}cpos[i*3+2]+=cvel[i*3+2]*dt*.6;ca[i*3]=off+cpos[i*3];ca[i*3+1]=cpos[i*3+1];ca[i*3+2]=cpos[i*3+2];const b=1-crash*.4;cc[i*3]=cc0[i*3]*b;cc[i*3+1]=cc0[i*3+1]*b;cc[i*3+2]=cc0[i*3+2]*b;continue;}
+const x=cb[i*3]*sN,y=cb[i*3+1]*sN,z=cb[i*3+2]*sN,ct=Math.cos(tilt),st=Math.sin(tilt);ca[i*3]=off+x*ct+z*st;ca[i*3+1]=y+Math.sin(t*14+i)*.004*spd;ca[i*3+2]=-x*st+z*ct;cc[i*3]=cc0[i*3];cc[i*3+1]=cc0[i*3+1];cc[i*3+2]=cc0[i*3+2];}
+[edge,dash,surf,flow,car].forEach(p=>{p.geometry.attributes.position.needsUpdate=p.geometry.attributes.color.needsUpdate=true;});
+grp.updateMatrixWorld();
+Lcar.style.display='';Ldat.style.display='';place(Lcar,[off,1.9*sN+.2,0]);place(Ldat,[Xr(s+22)-Xs-RW-4,4.6,-22]);
+Lx.style.display=crash?'':'none';if(crash){Lx.textContent='So is flying off the road.';place(Lx,[off,3.2,-1]);}
+R.render(sc,cam);requestAnimationFrame(loop);};
+requestAnimationFrame(loop);box.classList.add('ok');return {set,reset,hands:handsF};};
+try{if(window.THREE)G=init3D();}catch(err){G=null;}
+upd();status();showK();
+if(!G){setInterval(()=>{S.k=S.hands?Math.min(1,S.k+.0025):Math.max(.15,S.k-.009);showK();},100);}
+}
+</script>
+</body>
+</html>
