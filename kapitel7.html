@@ -129,6 +129,43 @@ summary span{font-weight:600;text-transform:none;color:var(--mute);font-size:14p
 .full span{color:var(--c)}
 @media (max-width:860px){.ctrl.c2{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:600px){.fig3d{min-height:460px}}
+.plaus,.pruef,.mh,.dim{border-top:1px solid var(--rule)}
+.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-top:20px}
+.g4>div{border-top:4px solid var(--ink);padding-top:10px}
+.g4 h3,.g3 h4{margin:0 0 6px;font-size:15px;font-weight:800;text-transform:uppercase}
+.g4 p,.g3 p{margin:0;font-size:16px}
+.g4 a{color:inherit}
+.flow{list-style:none;padding:0;margin:24px 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;counter-reset:f}
+.flow li{counter-increment:f;padding:12px 16px 12px 0;border-top:2px dashed var(--mute);position:relative}
+.flow li b{display:block;font-weight:800;text-transform:uppercase}
+.flow li b::before{content:counter(f) " · ";color:var(--mute)}
+.flow li span{font-size:15px;color:var(--mute)}
+.flow li.hu{border-top:4px solid var(--y)}
+.ck{background:var(--panel);padding:18px 20px}
+.ck h3{margin:0 0 10px;font-size:15px;font-weight:800;text-transform:uppercase}
+.cki{padding:8px 0;border-bottom:1px solid var(--rule)}
+.cki label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;min-height:44px}
+.cki input[type=checkbox]{width:22px;height:22px;margin:2px 0 0;accent-color:#000;flex:none}
+.cki b{display:block;font-weight:700}
+.cki small{display:block;color:var(--mute);font-size:14px}
+.ckn{width:100%;margin:6px 0 0 32px;max-width:calc(100% - 32px);font:inherit;font-size:15px;padding:6px 8px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);min-height:36px}
+.ckbar{height:10px;background:var(--rule);margin:14px 0 6px;position:relative}
+.ckbar i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--y);transition:width .25s}
+.cks{font-weight:800;margin:0 0 12px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:10px}
+.g3>div{padding:14px 16px;background:var(--panel);border-top:4px solid var(--ink)}
+.g3 .th1{border-top-color:#B8922E}.g3 .th3{border-top-color:var(--c)}
+.dimg{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;margin-top:20px;align-items:center}
+.dimsvg svg{width:100%;height:auto;display:block}
+.dimsvg .dh{cursor:pointer;outline:none}
+.dimsvg text{stroke:none!important;paint-order:normal!important}
+.dimsvg .dh:focus-visible{stroke:rgba(0,191,245,.35)}
+.dimp .dk{font-weight:800;color:var(--mute);margin:0;font-size:14px}
+.dimp h3{margin:4px 0 0;font-size:clamp(24px,3vw,34px);font-weight:800;text-transform:uppercase;line-height:1.05}
+.dimp .ds{margin:4px 0 12px;font-weight:700;color:#B8922E}
+.dimp .go{display:inline-block;margin-top:8px;font-weight:800;color:inherit;border-bottom:3px solid var(--c);padding:6px 0;text-decoration:none}
+@media (max-width:860px){.g4,.flow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.g3,.dimg{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:520px){.g4,.flow{grid-template-columns:minmax(0,1fr)}}
 .lang{display:flex;justify-content:flex-end;gap:8px;padding:10px max(5vw,16px) 0}.lang a{display:flex;align-items:center;gap:6px;min-height:44px;padding:6px 8px;border:2px solid transparent;color:var(--ink);text-decoration:none;font-weight:800;font-size:13px;text-transform:uppercase}.lang a svg{width:30px;height:20px;display:block;box-shadow:0 0 0 1px var(--rule)}.lang a[aria-current=page]{border-color:var(--ink)}.lang a:hover{background:var(--panel)}.lang a:focus-visible{outline:3px solid var(--c);outline-offset:2px}@media (max-width:600px){.lang a span{display:none}}
 </style>
 </head>
@@ -209,6 +246,79 @@ summary span{font-weight:600;text-transform:none;color:var(--mute);font-size:14p
 </div>
 </div>
 </section>
+<section class="band plaus" id="plausibel">
+<div class="wrap">
+<p class="series">Verify</p>
+<h2>Plausibel ist nicht wahr</h2>
+<p class="lede" style="margin:0 0 4px">Ein Sprachmodell erzeugt das Wahrscheinliche, nicht das Wahre. Eine Antwort kann flüssig, sicher und überzeugend klingen und trotzdem falsch sein.</p>
+<div class="g4">
+<div><h3>Halluzination</h3><p>Das Modell erfindet Quellen, Zahlen oder Ereignisse, die sprachlich perfekt passen. Es lügt nicht, denn es hat keinen Begriff von Wahrheit. Es setzt fort, was wahrscheinlich klingt.</p></div>
+<div><h3>Bias und Vorurteile</h3><p>Was in den Daten häufig ist, wird zur Norm. Vorurteile der Texte werden zu Vorurteilen der Antworten, siehe „Tom“ in <a href="kapitel4.html#selbst">Kapitel 4</a> und die Datenmischung in <a href="kapitel6.html#daten">Kapitel 6</a>.</p></div>
+<div><h3>Grenzen der Statistik</h3><p>Ein statistisches Modell kennt nur, was in seinen Daten steckt, und nur bis zu deren Stichtag. Was dort fehlt, ergänzt es durch Plausibles.</p></div>
+<div><h3>RAG</h3><p>Retrieval Augmented Generation: Vor der Antwort sucht das System in Dokumenten oder im Netz und gibt dem Modell Belege mit. Das verbessert die Fundierung, garantiert aber keine Fehlerfreiheit. Quellen können falsch sein, falsch gelesen oder falsch zusammengefasst werden.</p></div>
+</div>
+<ol aria-label="Ablauf einer Antwort mit Quellen" class="flow">
+<li><b>Frage</b><span>Ein Mensch fragt.</span></li>
+<li><b>Suche</b><span>Das System holt passende Dokumente.</span></li>
+<li><b>Antwort</b><span>Das Modell formuliert mit Belegen.</span></li>
+<li class="hu"><b>Prüfung</b><span>Ein Mensch öffnet die Quellen und prüft.</span></li>
+</ol>
+<p class="hint">Pauschale Fehlerquoten nennt diese Seite bewusst nicht: Sie hängen stark von Modell, Aufgabe und Messverfahren ab.</p>
+</div>
+</section>
+<section class="band pruef" id="pruefen">
+<div class="wrap two">
+<div>
+<p class="series">Verify</p>
+<h2>Die Ethik des doppelten Prüfens</h2>
+<p>Nicht nur das Ergebnis zählt, sondern auch der Weg dorthin. Im Webinar nannte Antonio Cisternino das doppelte Prüfen ein ethisches Prinzip, so die Mitschrift: Wer ein KI Ergebnis abgibt, sollte sagen können, mit welchen Eingaben es entstand und wie es geprüft wurde.</p>
+<p>Pentimento macht genau das sichtbar. Marco Iannelli hat die 56 Entwicklungsschritte seines Bildes dokumentiert, die verworfenen eingeschlossen. Die Offenlegung des Prozesses ist Teil menschlicher Autorschaft. <a href="https://guerilla-pentimento.netlify.app">Pentimento ansehen</a>.</p>
+<p class="hint">Auch diese Reihe legt ihren Weg offen: Quellen und handschriftliche Mitschriften stehen im <a href="epilog.html#quellen">Epilog</a>.</p>
+</div>
+<div class="ck">
+<h3>Prüfliste vor der Abgabe</h3>
+<div id="ckl"></div>
+<div class="ckbar"><i id="ckbi"></i></div>
+<p aria-live="polite" class="cks" id="cks"></p>
+<button id="ckcopy">Als Prüfprotokoll kopieren</button>
+</div>
+</div>
+</section>
+<section class="band mh" id="mh">
+<div class="wrap">
+<p class="series">Remain human</p>
+<h2>Magnifica Humanitas, Nr. 99</h2>
+<div class="two">
+<div>
+<blockquote>
+<p>„Diese Systeme ahmen bestimmte Funktionen der menschlichen Intelligenz nach.“</p>
+<cite>Papst Leo XIV., Enzyklika „Magnifica Humanitas“, 2026, Nr. 99</cite>
+</blockquote>
+</div>
+<div>
+<p>Der Abschnitt unterscheidet menschliche Intelligenz von algorithmischer Verarbeitung. Die Systeme sind schneller und rechenstärker, bleiben aber an Datenverarbeitung gebunden. Ihnen fehlen Erfahrung, Körper, Gefühle, Gewissen und ein Verständnis dessen, was sie hervorbringen. Ihr Lernen ist statistische Anpassung, kein inneres Wachsen.</p>
+</div>
+</div>
+<h3 class="tl" style="margin-top:28px">Drei Arten, darüber zu sprechen</h3>
+<div class="g3">
+<div class="th1"><h4>Theologisch</h4><p>Die Enzyklika spricht aus dem Glauben, von der Würde des Menschen als Geschöpf. Marco Iannellis Rede zur Vernissage von Guerilla Domus kreist um den Gedanken, dass in jedem Menschen ein Stück Gott steckt. Eine persönliche Haltung, offen für Menschen anderer religiöser und weltanschaulicher Überzeugungen.</p></div>
+<div class="th2"><h4>Philosophisch</h4><p>Ob eine Maschine verstehen oder fühlen kann, ist eine philosophische Frage, siehe Searle in Ebene 3. Simulierte Empathie ist nicht dasselbe wie menschliches Erleben: Freundliche Worte beweisen kein Mitgefühl.</p></div>
+<div class="th3"><h4>Empirisch prüfbar</h4><p>Technisch lässt sich zeigen, was ein Modell tut: Es berechnet Wahrscheinlichkeiten aus Daten. Ob es dabei etwas erlebt, kann keine Messung belegen. Diese Reihe trennt deshalb, was gemessen, was argumentiert und was geglaubt wird.</p></div>
+</div>
+<p style="margin-top:20px">Die Pietà ohne Trauer oben zeigt diese Selbstbestimmung: Der Mensch entscheidet, wann er den Stecker zieht. Würde und Verantwortung bleiben bei ihm.</p>
+</div>
+</section>
+<section class="band dim" id="dimensionen">
+<div class="wrap">
+<p class="series">Remain human</p>
+<h2>Humanismus in fünf Dimensionen</h2>
+<p class="lede" style="margin:0 0 4px">Der Mensch in der Mitte, die KI als kleiner cyanfarbener Punkt auf der Bahn der Methode. <b>Tippe auf einen Ring.</b></p>
+<div class="dimg">
+<div class="dimsvg"><svg aria-label="Konzentrisches Diagramm: fünf Ebenen des Humanismus, in der Mitte der Mensch" id="dsvg" role="group" viewbox="0 0 600 600"></svg></div>
+<div aria-live="polite" class="dimp" id="dimp"></div>
+</div>
+</div>
+</section>
 <section class="band">
 <div class="wrap lvl">
 <details open="">
@@ -273,7 +383,7 @@ summary span{font-weight:600;text-transform:none;color:var(--mute);font-size:14p
 </section>
 <footer class="band">
 <div class="wrap src">
-<p>Quellen: J. Weizenbaum, <a href="https://doi.org/10.1145/365153.365168">ELIZA, A Computer Program For the Study of Natural Language Communication Between Man and Machine</a>, Communications of the ACM, 1966 · J. Weizenbaum, Computer Power and Human Reason, 1976 · J. Searle, Minds, Brains, and Programs, Behavioral and Brain Sciences, 1980 · E. Bender, T. Gebru, A. McMillan-Major, S. Shmitchell, <a href="https://doi.org/10.1145/3442188.3445922">On the Dangers of Stochastic Parrots</a>, 2021 · H. Moravec, Mind Children, 1988 · Leo XIV., <a href="https://www.vatican.va/content/leo-xiv/de/encyclicals/documents/20260515-magnifica-humanitas.html">Magnifica Humanitas</a>, 2026. Bild: Marco Iannelli, Pietà ohne Trauer, 2026; Punktwolke und Tiefe sind aus dem Bild errechnet.</p>
+<p>Quellen: J. Weizenbaum, <a href="https://doi.org/10.1145/365153.365168">ELIZA, A Computer Program For the Study of Natural Language Communication Between Man and Machine</a>, Communications of the ACM, 1966 · J. Weizenbaum, Computer Power and Human Reason, 1976 · J. Searle, Minds, Brains, and Programs, Behavioral and Brain Sciences, 1980 · E. Bender, T. Gebru, A. McMillan-Major, S. Shmitchell, <a href="https://doi.org/10.1145/3442188.3445922">On the Dangers of Stochastic Parrots</a>, 2021 · H. Moravec, Mind Children, 1988 · Leo XIV., <a href="https://www.vatican.va/content/leo-xiv/de/encyclicals/documents/20260515-magnifica-humanitas.html">Magnifica Humanitas</a>, 2026, Nr. 99 und Zwischenüberschrift vor Nr. 100 · P. Lewis und Kollegen, <a href="https://arxiv.org/abs/2005.11401">Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks</a>, 2020 · Webinar des Dikasteriums für Kommunikation, <a href="https://www.comunicazione.va/en/notizie/notizie-2026/using-ai-as-a-human-amplifier.html">Using AI as a Human Amplifier</a>, 26. November 2026, nach eigener Mitschrift. Eine persönliche, didaktische Arbeit ohne offizielle Kooperation mit dem Vatikan. Bild: Marco Iannelli, Pietà ohne Trauer, 2026; Punktwolke und Tiefe sind aus dem Bild errechnet.</p>
 <p>Wie KI denkt · Marco Iannelli · 2N2L · www.2n2l.de</p>
 </div>
 </footer>
@@ -364,6 +474,77 @@ Lx.style.display=pl<.35?'':'none';Lx.style.opacity=Math.min(1,(.35-pl)/.25);plac
 R.render(sc,cam);requestAnimationFrame(loop);};
 requestAnimationFrame(loop);box.classList.add('ok');return {plug,view};};
 const img=new Image();img.onload=()=>{try{if(window.THREE){G=init3D(img);G.plug(plugged);}}catch(err){G=null;}};img.src='pieta.jpg';
+}
+</script>
+<script>
+{
+const PL=(document.documentElement.lang||'de').slice(0,2);
+const T={
+de:{q:[['Welche Eingaben wurden verwendet?','Prompts, Dateien, Einstellungen'],['Welche Quellen wurden herangezogen?','Mit Link oder Fundstelle'],['Welche Ergebnisse wurden verworfen?','Auch das Verworfene gehört zum Werk'],['Wie wurden die Aussagen überprüft?','An Originalquellen, nicht nur mit einer zweiten KI'],['Welche Entscheidungen traf der Mensch?','Was wurde gewählt, geändert, gestrichen?'],['Wer übernimmt die Verantwortung?','Ein Name, kein Werkzeug']],
+ ph:'Notiz',st:(n)=>`${n} von 6 beantwortet`,done:'Bereit zur Abgabe. Der Weg ist offengelegt.',cp:'Kopiert',head:'Prüfprotokoll',
+ r:[['Der Mensch','Würde und Spiritualität','Die Mitte. Würde, Gewissen und Verantwortung lassen sich nicht berechnen. Für Marco Iannelli hat diese Mitte eine spirituelle Dimension, offen für Menschen anderer Überzeugungen.','#mh','Magnifica Humanitas, Nr. 99'],
+ ['Bottega alla pari','Methodik','Lernen auf Augenhöhe, wie in der Werkstatt der Renaissance: Meister und Lernende arbeiten am selben Tisch. Auf dieser Bahn kreist die KI, als Werkzeug der Methode, nie als Mitte.','https://www.2n2l.de/bottega/','Bottega alla pari'],
+ ['Pentimento','Schöpferkraft','Schöpfen heißt verwerfen. Pentimento zeigt die Geschichte eines Bildes mit allen verworfenen Fassungen und legt den Weg offen.','https://guerilla-pentimento.netlify.app','Pentimento'],
+ ['Guerilla Domus','Gemeinschaft','Ein Abend, an dem die Smartphones in den Sarg kamen und Menschen einander begegneten. Das Werk war das Verhalten der Menschen.','https://guerilladomus.art','Guerilla Domus'],
+ ['Kulturelles Gedächtnis','Renaissance und Humanismus','Alles, woraus Modelle lernen, ist menschliche Überlieferung, vom Projekt Gutenberg bis Wikipedia. Renaissance und Humanismus erinnern daran, wer im Zentrum dieser Überlieferung steht.','kapitel6.html#daten','Woraus das D besteht']],ai:'KI',go:'Öffnen'},
+en:{q:[['Which inputs were used?','Prompts, files, settings'],['Which sources were consulted?','With a link or reference'],['Which results were discarded?','What was discarded belongs to the work too'],['How were the statements checked?','Against original sources, not only with a second AI'],['Which decisions did the human make?','What was chosen, changed, cut?'],['Who takes responsibility?','A name, not a tool']],
+ ph:'Note',st:(n)=>`${n} of 6 answered`,done:'Ready to submit. The path is disclosed.',cp:'Copied',head:'Verification record',
+ r:[['The human','Dignity and spirituality','The centre. Dignity, conscience and responsibility cannot be computed. For Marco Iannelli this centre has a spiritual dimension, open to people of other convictions.','#mh','Magnifica Humanitas, no. 99'],
+ ['Bottega alla pari','Method','Learning as equals, as in a Renaissance workshop: masters and learners work at the same table. The AI circles on this orbit, as a tool of the method, never as the centre.','https://www.2n2l.de/bottega/','Bottega alla pari'],
+ ['Pentimento','Creative power','Creating means discarding. Pentimento shows the history of an image with all its discarded versions and discloses the path.','https://guerilla-pentimento.netlify.app','Pentimento'],
+ ['Guerilla Domus','Community','An evening on which the smartphones went into the coffin and people met one another. The work was the behaviour of the people.','https://guerilladomus.art','Guerilla Domus'],
+ ['Cultural memory','Renaissance and humanism','Everything models learn from is human heritage, from Project Gutenberg to Wikipedia. Renaissance and humanism remind us who stands at the centre of this heritage.','kapitel6.html#daten','What the D is made of']],ai:'AI',go:'Open'},
+it:{q:[['Quali input sono stati usati?','Prompt, file, impostazioni'],['Quali fonti sono state consultate?','Con link o riferimento'],['Quali risultati sono stati scartati?','Anche lo scartato fa parte dell’opera'],['Come sono state verificate le affermazioni?','Sulle fonti originali, non solo con una seconda IA'],['Quali decisioni ha preso l’essere umano?','Cosa è stato scelto, cambiato, eliminato?'],['Chi si assume la responsabilità?','Un nome, non uno strumento']],
+ ph:'Nota',st:(n)=>`${n} su 6 con risposta`,done:'Pronto per la consegna. Il percorso è dichiarato.',cp:'Copiato',head:'Verbale di verifica',
+ r:[['L’essere umano','Dignità e spiritualità','Il centro. Dignità, coscienza e responsabilità non si possono calcolare. Per Marco Iannelli questo centro ha una dimensione spirituale, aperta a persone di altre convinzioni.','#mh','Magnifica Humanitas, n. 99'],
+ ['Bottega alla pari','Metodo','Imparare alla pari, come nella bottega rinascimentale: maestri e allievi lavorano allo stesso tavolo. Su quest’orbita gira l’IA, come strumento del metodo, mai come centro.','https://www.2n2l.de/bottega/','Bottega alla pari'],
+ ['Pentimento','Forza creativa','Creare significa scartare. Pentimento mostra la storia di un’immagine con tutte le versioni scartate e rende visibile il percorso.','https://guerilla-pentimento.netlify.app','Pentimento'],
+ ['Guerilla Domus','Comunità','Una serata in cui gli smartphone finirono nella bara e le persone si incontrarono. L’opera era il comportamento delle persone.','https://guerilladomus.art','Guerilla Domus'],
+ ['Memoria culturale','Rinascimento e umanesimo','Tutto ciò da cui i modelli imparano è eredità umana, dal Progetto Gutenberg a Wikipedia. Rinascimento e umanesimo ricordano chi sta al centro di questa eredità.','kapitel6.html#daten','Di che cosa è fatto il D']],ai:'IA',go:'Apri'},
+pt:{q:[['Que entradas foram usadas?','Prompts, ficheiros, definições'],['Que fontes foram consultadas?','Com link ou referência'],['Que resultados foram rejeitados?','O rejeitado também faz parte da obra'],['Como foram verificadas as afirmações?','Nas fontes originais, não só com uma segunda IA'],['Que decisões tomou o ser humano?','O que foi escolhido, alterado, cortado?'],['Quem assume a responsabilidade?','Um nome, não uma ferramenta']],
+ ph:'Nota',st:(n)=>`${n} de 6 respondidas`,done:'Pronto para entregar. O caminho está divulgado.',cp:'Copiado',head:'Registo de verificação',
+ r:[['O ser humano','Dignidade e espiritualidade','O centro. Dignidade, consciência e responsabilidade não se calculam. Para Marco Iannelli, este centro tem uma dimensão espiritual, aberta a pessoas de outras convicções.','#mh','Magnifica Humanitas, n.º 99'],
+ ['Bottega alla pari','Método','Aprender de igual para igual, como na oficina renascentista: mestres e aprendizes trabalham à mesma mesa. Nesta órbita gira a IA, como ferramenta do método, nunca como centro.','https://www.2n2l.de/bottega/','Bottega alla pari'],
+ ['Pentimento','Força criadora','Criar é rejeitar. Pentimento mostra a história de uma imagem com todas as versões rejeitadas e torna o caminho visível.','https://guerilla-pentimento.netlify.app','Pentimento'],
+ ['Guerilla Domus','Comunidade','Uma noite em que os smartphones foram para o caixão e as pessoas se encontraram. A obra era o comportamento das pessoas.','https://guerilladomus.art','Guerilla Domus'],
+ ['Memória cultural','Renascimento e humanismo','Tudo aquilo com que os modelos aprendem é herança humana, do Projeto Gutenberg à Wikipédia. Renascimento e humanismo lembram quem está no centro dessa herança.','kapitel6.html#daten','De que é feito o D']],ai:'IA',go:'Abrir'}};
+const L=T[PL]||T.de,$=id=>document.getElementById(id);
+/* checklist */
+const ckl=$('ckl');
+ckl.innerHTML=L.q.map((q,i)=>`<div class="cki"><label><input type="checkbox" data-i="${i}"><span><b>${q[0]}</b><small>${q[1]}</small></span></label><input type="text" class="ckn" data-i="${i}" placeholder="${L.ph}" aria-label="${L.ph}: ${q[0]}"></div>`).join('');
+const upd=()=>{const c=[...ckl.querySelectorAll('input[type=checkbox]')],n=c.filter(x=>x.checked).length;$('ckbi').style.width=(n/6*100)+'%';$('cks').textContent=n===6?L.done:L.st(n);};
+ckl.addEventListener('change',upd);ckl.addEventListener('input',e=>{if(e.target.classList.contains('ckn')&&e.target.value.trim()){const b=ckl.querySelector(`input[type=checkbox][data-i="${e.target.dataset.i}"]`);if(!b.checked){b.checked=true;upd();}}});upd();
+$('ckcopy').addEventListener('click',()=>{const lines=[L.head+' · '+new Date().toLocaleDateString(PL)];L.q.forEach((q,i)=>{const c=ckl.querySelector(`input[type=checkbox][data-i="${i}"]`).checked,t=ckl.querySelector(`.ckn[data-i="${i}"]`).value.trim();lines.push(`${c?'[x]':'[ ]'} ${q[0]}${t?' '+t:''}`);});
+ const txt=lines.join('\n');const ok=()=>{const b=$('ckcopy'),o=b.textContent;b.textContent=L.cp;setTimeout(()=>b.textContent=o,1600);};
+ try{navigator.clipboard.writeText(txt).then(ok,()=>{});}catch(e){}});
+/* five dimensions */
+const svg=$('dsvg'),NS='http://www.w3.org/2000/svg',GOLD='#B8922E',WARM='#FAF5EA',INK='#111',CY='#00BFF5';
+const R=[64,118,170,222,274];
+const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e;};
+el('rect',{x:0,y:0,width:600,height:600,fill:WARM,rx:4});
+const defs=el('defs',{});
+const hits=[];
+for(let k=4;k>=1;k--){const r=R[k];
+ el('circle',{cx:300,cy:300,r:r,fill:'none',stroke:k===4?GOLD:INK,'stroke-width':k===4?5:1.6,'stroke-dasharray':k===1?'2 7':'none'});
+ const pid='ap'+k;el('path',{id:pid,d:`M ${300-r+18} 300 A ${r-18} ${r-18} 0 0 1 ${300+r-18} 300`,fill:'none'},defs);
+ const tx=el('text',{fill:k===4?GOLD:INK,'font-size':k===4?17:16,'font-weight':800,'letter-spacing':'1.2','text-anchor':'middle'});const tp=el('textPath',{href:'#'+pid,startOffset:'50%'},tx);tp.textContent=L.r[k][0].toUpperCase();
+ const h=el('circle',{cx:300,cy:300,r:r-26,fill:'none',stroke:'transparent','stroke-width':52,tabindex:0,role:'button','aria-label':L.r[k][0]+' · '+L.r[k][1],class:'dh','data-k':k});hits[k]=h;}
+el('circle',{cx:300,cy:300,r:R[0],fill:GOLD});
+const ct=el('text',{x:300,y:296,fill:WARM,'font-size':15,'font-weight':800,'text-anchor':'middle'});ct.textContent=L.r[0][0].toUpperCase();
+const ct2=el('text',{x:300,y:316,fill:WARM,'font-size':10.5,'text-anchor':'middle'});ct2.textContent=L.r[0][1];
+const hc=el('circle',{cx:300,cy:300,r:R[0],fill:'transparent',tabindex:0,role:'button','aria-label':L.r[0][0]+' · '+L.r[0][1],class:'dh','data-k':0});hits[0]=hc;
+const sel=el('circle',{cx:300,cy:300,r:R[4]-26,fill:'none',stroke:CY,'stroke-width':52,opacity:.16,'pointer-events':'none'});
+const ai=el('circle',{cx:300,cy:300-R[1]+26,r:9,fill:CY});const ail=el('text',{'font-size':12,'font-weight':800,fill:CY,'text-anchor':'middle'});ail.textContent=L.ai;
+const dimp=$('dimp');
+const pick=k=>{const d=L.r[k];if(k===0){sel.setAttribute('r',R[0]+6);sel.setAttribute('stroke-width',8);sel.setAttribute('opacity',.9);}else{sel.setAttribute('r',R[k]-26);sel.setAttribute('stroke-width',52);sel.setAttribute('opacity',.16);}
+ dimp.innerHTML=`<p class="dk">${String(k+1).padStart(2,'0')} / 05</p><h3>${d[0]}</h3><p class="ds">${d[1]}</p><p>${d[2]}</p><a class="go" href="${d[3]}">${d[4]} →</a>`;};
+svg.addEventListener('click',e=>{const t=e.target.closest('.dh');if(t)pick(+t.dataset.k);});
+svg.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('dh')){e.preventDefault();pick(+e.target.dataset.k);}});
+pick(0);
+const red=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const rr=R[1]-26;let t0=performance.now();
+const loop=now=>{const a=red?-Math.PI/2+.5:-Math.PI/2+(now-t0)/1000*.45;const x=300+Math.cos(a)*rr,y=300+Math.sin(a)*rr;ai.setAttribute('cx',x.toFixed(1));ai.setAttribute('cy',y.toFixed(1));ail.setAttribute('x',x.toFixed(1));ail.setAttribute('y',(y-14).toFixed(1));if(!red)requestAnimationFrame(loop);};
+requestAnimationFrame(loop);
 }
 </script>
 </body>

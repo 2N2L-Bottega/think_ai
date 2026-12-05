@@ -144,6 +144,32 @@ summary span{font-weight:600;text-transform:none;color:var(--mute);font-size:14p
 .idx a{color:inherit}
 @media (max-width:860px){.ctrl.c2{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:600px){.brow{grid-template-columns:minmax(0,1fr) auto;row-gap:4px}.brow .bn{grid-column:1/-1}.brow .bt{grid-column:1/-1}.brow .bv{text-align:left}.brow.axis .bv,.brow.axis .bc{display:none}}
+.cost,.quellen{border-top:1px solid var(--rule)}
+.stack{display:flex;flex-direction:column;gap:4px;margin-top:20px}
+.lay{display:none;padding:12px 16px;margin:0 calc(var(--i)*-6px);background:color-mix(in srgb,var(--ink) calc(var(--i)*14%),var(--panel));color:var(--ink)}
+.lay.on{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:12px;animation:lin .35s ease}
+.lay.l0{background:var(--bg);border:2px solid var(--ink)}
+.lay.l3,.lay.l4,.lay.l5{color:#fff}
+.lay.l5{background:#000;border-left:8px solid var(--y)}
+.lay b{font-weight:800;text-transform:uppercase;font-size:15px}
+.lay span{font-size:16px}
+@keyframes lin{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.lay.on{animation:none}}
+@media (max-width:600px){.lay.on{grid-template-columns:minmax(0,1fr)}.lay{margin:0}}
+.srcl{list-style:none;padding:0;margin:18px 0 0}
+.srcl li{padding:10px 0;border-top:1px solid var(--rule);font-size:16px}
+.srcl li b{display:inline-block;min-width:11em;font-weight:800}
+.srcl a{color:inherit}
+.fax{margin-top:22px;border-top:2px solid var(--ink)}
+.fax summary{cursor:pointer;font-weight:800;text-transform:uppercase;padding:14px 0;min-height:44px}
+.fax summary span{font-weight:400;text-transform:none;color:var(--mute);margin-left:8px}
+.faxg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:10px}
+.faxg figure{margin:0}
+.faxg img{width:100%;height:auto;display:block;box-shadow:0 1px 0 var(--rule),0 6px 18px rgba(0,0,0,.18);transform:rotate(-.6deg)}
+.faxg figure:nth-child(even) img{transform:rotate(.7deg)}
+.faxg figcaption{font-size:14px;color:var(--mute);margin-top:8px}
+.jrm{font-weight:800;text-transform:uppercase;letter-spacing:.12em;font-size:13px;margin:22px 0 0;color:var(--mute);line-height:1.7}
+@media (max-width:860px){.faxg{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .lang{display:flex;justify-content:flex-end;gap:8px;padding:10px max(5vw,16px) 0}.lang a{display:flex;align-items:center;gap:6px;min-height:44px;padding:6px 8px;border:2px solid transparent;color:var(--ink);text-decoration:none;font-weight:800;font-size:13px;text-transform:uppercase}.lang a svg{width:30px;height:20px;display:block;box-shadow:0 0 0 1px var(--rule)}.lang a[aria-current=page]{border-color:var(--ink)}.lang a:hover{background:var(--panel)}.lang a:focus-visible{outline:3px solid var(--c);outline-offset:2px}@media (max-width:600px){.lang a span{display:none}}
 html[lang=en] blockquote .de{display:none}
 </style>
@@ -235,6 +261,19 @@ html[lang=en] blockquote .de{display:none}
 </div>
 </div>
 </section>
+<section class="band cost" id="kosten">
+<div class="wrap">
+<h2>The invisible cost</h2>
+<p class="lede" style="margin:0 0 4px">AI seems immaterial: an input field, a blinking cursor. Beneath it lies a heavy, physical infrastructure. <b>Look deeper.</b></p>
+<div class="stack" id="stack"></div>
+<div class="seg" style="margin-top:14px"><button id="stDeep">Look deeper</button><button id="stUp">Back to the surface</button></div>
+<div class="two" style="margin-top:28px">
+<div><h3 class="tl">Training and inference</h3><p><b>Training</b> happens once and is enormous: weeks to months on a great many chips to set the weights, see chapters 3 and 6. <b>Inference</b> happens every time someone asks: little per request, but repeated countless times. Over a model’s lifetime, its use can need more energy than its training.</p></div>
+<div><h3 class="tl">Local or in the cloud</h3><p><b>Locally</b>, smaller models already run on one’s own computers today: the data stays in house, costs are predictable, capabilities more limited. <b>In the cloud</b>, the large models run in other people’s data centres: powerful, but with ongoing costs, data sharing and dependence on the provider. In Antonio Cisternino’s webinar, according to the notes, the idea came up that part of AI will run locally in future.</p></div>
+</div>
+<p class="hint">Deliberately without figures on parameters and arithmetic operations of individual models: providers mostly do not publish them. Measured and estimated values for electricity and water are above under “Do we know this?”.</p>
+</div>
+</section>
 <section class="band dark">
 <div class="wrap two">
 <div>
@@ -272,6 +311,32 @@ html[lang=en] blockquote .de{display:none}
 <tr class="on"><td>Epilogue</td><td>consumes power and water</td><td>A candle, and someone who lights it.</td></tr>
 </tbody>
 </table>
+</div>
+</section>
+<section class="band quellen" id="quellen">
+<div class="wrap">
+<h2>Sources and inspirations</h2>
+<p class="lede" style="margin:0 0 4px">Behind this series, built in dialogue with an AI, stands a human process of listening, taking notes, learning and reflecting.</p>
+<ul class="srcl">
+<li><b>6 December 2023</b> HFT Stuttgart, panel <a href="https://www.hft-stuttgart.de/architektur-und-gestaltung/news/brennpunkt-architektur-2">BRENNPUNKT ARCHITEKTUR: Zukunft der KI in der Architektur?</a> with Prof. Dr. Nicola Wolpert, Prof. Oliver Fritz and Prof. Dr. Ludger Hovestadt, moderated by Prof. Peter Krebs.</li>
+<li><b>September 2026</b> Opening of <a href="https://guerilladomus.art">Guerilla Domus</a>, Johanniskirche Schwäbisch Gmünd.</li>
+<li><b>26 November 2026</b> Webinar <a href="https://www.comunicazione.va/en/notizie/notizie-2026/using-ai-as-a-human-amplifier.html">Using AI as a Human Amplifier</a> of the Dicastery for Communication, speaker Prof. Antonio Cisternino, University of Pisa, moderated by Dr. Nataša Govekar. <a href="https://www.youtube.com/watch?v=7plpIgssj9c">Recording</a>.</li>
+<li><b>Notes</b> Handwritten notes by Marco Iannelli, notebook pages 172 to 175. Paraphrased, not verbatim quotations.</li>
+<li><b>Primary literature</b> The scientific sources are listed at the end of each chapter.</li>
+<li><b>Encyclical</b> Pope Leo XIV, <a href="https://www.vatican.va/content/leo-xiv/en/encyclicals/documents/20260515-magnifica-humanitas.html">Magnifica Humanitas</a>, 2026.</li>
+</ul>
+<details class="fax">
+<summary>The notes as facsimile <span>four notebook pages</span></summary>
+<p>Not a perfectly generated graphic, but handwriting. These pages show the human path of insight behind the website, with all its abbreviations, crossings out and leaps of thought. Figures in the notes, such as an error rate, are unchecked and are not used on this site.</p>
+<div class="faxg">
+<figure><a href="../notiz-172.jpg"><img alt="Handwritten notebook page 172 from 26 November 2026: Dicastery for Communication, Nataša Govekar, Antonio Cisternino; keywords such as control requires understanding, a statistical system, a surrogate of human knowledge, remain a tool, very powerful, Magnifica Humanitas" height="1599" loading="lazy" src="../notiz-172.jpg" width="900"/></a><figcaption>Page 172</figcaption></figure>
+<figure><a href="../notiz-173.jpg"><img alt="Handwritten notebook page 173: stochastic parrot, roll the dice, most probable word, LLaMA 2023, Books 4.5 percent, Wikipedia, hallucination, RAG, model filled with human culture, also bad prejudice, not neutral" height="1599" loading="lazy" src="../notiz-173.jpg" width="900"/></a><figcaption>Page 173</figcaption></figure>
+<figure><a href="../notiz-174.jpg"><img alt="Handwritten notebook page 174: roll the dice, same prompt three different images, connector, no feeling, danger for kids, shape mind, creative and critical thinking worse with AI" height="1599" loading="lazy" src="../notiz-174.jpg" width="900"/></a><figcaption>Page 174</figcaption></figure>
+<figure><a href="../notiz-175.jpg"><img alt="Handwritten notebook page 175: huge amount of computing power, arithmetic operations as cost of AI, resources and costs, part of AI locally in future, possessing AI model gives a lot of power, ethical principle double check, how did you double check, distinguish human and algorithm, 99 Magnifica Humanitas" height="1599" loading="lazy" src="../notiz-175.jpg" width="900"/></a><figcaption>Page 175</figcaption></figure>
+</div>
+</details>
+<p class="hint">An independent, personal and educational work. No official cooperation with the Vatican or the Dicastery for Communication, and no authorisation by them. Quotations and figures come from the linked original sources. Statements from the webinar are based on personal notes and are marked as such.</p>
+<p class="jrm">Understand · Question · Create · Verify · Remain human<br/>Machina · Humanitas · Responsabilitas · Tutto torna</p>
 </div>
 </section>
 <footer class="band">
@@ -388,6 +453,20 @@ R.render(sc,cam);requestAnimationFrame(loop);};
 requestAnimationFrame(loop);box.classList.add('ok');return {set};};
 try{if(window.THREE)G=init3D();}catch(err){G=null;}
 upd();
+}
+</script>
+<script>
+{
+const PL=(document.documentElement.lang||'de').slice(0,2);
+const S={de:[['Oberfläche','Ein Eingabefeld, ein blinkender Cursor. Es wirkt leicht und immateriell.'],['Modell','Milliarden Gewichte aus den Kapiteln 1 bis 6. Jede Antwort ist eine gewaltige Menge an Rechenoperationen.'],['Rechenzentrum','Hallen voller Server, gekühlt mit Luft und Wasser, rund um die Uhr in Betrieb.'],['Chips und Hardware','Spezialisierte Prozessoren von wenigen Herstellern, mit Elektroschrott am Ende ihres Einsatzes.'],['Strom, Wasser, Rohstoffe','Energie aus dem Netz, Wasser zur Kühlung, Metalle aus Bergwerken weltweit.'],['Wenige Anbieter','Modelle, Rechenzentren und Chips liegen in der Hand weniger Unternehmen. Wer das Modell besitzt, hat Macht über Wissen, Infrastruktur und Abhängigkeiten.']],
+en:[['Surface','An input field, a blinking cursor. It feels light and immaterial.'],['Model','Billions of weights from chapters 1 to 6. Every answer is a huge number of arithmetic operations.'],['Data centre','Halls full of servers, cooled with air and water, running around the clock.'],['Chips and hardware','Specialised processors from a few manufacturers, with electronic waste at the end of their service.'],['Electricity, water, raw materials','Energy from the grid, water for cooling, metals from mines around the world.'],['A few providers','Models, data centres and chips are in the hands of a few companies. Whoever owns the model holds power over knowledge, infrastructure and dependencies.']],
+it:[['Superficie','Un campo di testo, un cursore che lampeggia. Sembra leggero e immateriale.'],['Modello','Miliardi di pesi dei capitoli da 1 a 6. Ogni risposta è un’enorme quantità di operazioni di calcolo.'],['Data center','Capannoni pieni di server, raffreddati con aria e acqua, in funzione giorno e notte.'],['Chip e hardware','Processori specializzati di pochi produttori, con rifiuti elettronici alla fine del loro impiego.'],['Elettricità, acqua, materie prime','Energia dalla rete, acqua per il raffreddamento, metalli da miniere di tutto il mondo.'],['Pochi fornitori','Modelli, data center e chip sono nelle mani di poche aziende. Chi possiede il modello ha potere su sapere, infrastrutture e dipendenze.']],
+pt:[['Superfície','Um campo de texto, um cursor a piscar. Parece leve e imaterial.'],['Modelo','Milhares de milhões de pesos dos capítulos 1 a 6. Cada resposta é uma enorme quantidade de operações de cálculo.'],['Centro de dados','Pavilhões cheios de servidores, arrefecidos com ar e água, a funcionar dia e noite.'],['Chips e hardware','Processadores especializados de poucos fabricantes, com lixo eletrónico no fim da sua utilização.'],['Eletricidade, água, matérias primas','Energia da rede, água para arrefecimento, metais de minas de todo o mundo.'],['Poucos fornecedores','Modelos, centros de dados e chips estão nas mãos de poucas empresas. Quem possui o modelo tem poder sobre o saber, as infraestruturas e as dependências.']]};
+const L=S[PL]||S.de,st=document.getElementById('stack');let n=1;
+st.innerHTML=L.map((l,i)=>`<div class="lay l${i}" style="--i:${i}"><b>${String(i+1).padStart(2,'0')} · ${l[0]}</b><span>${l[1]}</span></div>`).join('');
+const show=()=>{st.querySelectorAll('.lay').forEach((d,i)=>d.classList.toggle('on',i<n));document.getElementById('stDeep').disabled=n>=L.length;document.getElementById('stUp').disabled=n<=1;};
+document.getElementById('stDeep').addEventListener('click',()=>{n=Math.min(L.length,n+1);show();});
+document.getElementById('stUp').addEventListener('click',()=>{n=1;show();});show();
 }
 </script>
 </body>

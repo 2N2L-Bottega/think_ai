@@ -137,6 +137,17 @@ summary span{font-weight:600;text-transform:none;color:var(--mute);font-size:14p
 .idx a{color:inherit}
 @media (max-width:860px){.stage.pro{grid-template-columns:minmax(0,1fr)}.vid{max-width:380px}}
 @media (max-width:600px){.pieta,.wall{grid-template-columns:minmax(0,1fr)}}
+.journey{border-top:1px solid var(--rule)}
+.jr{list-style:none;padding:0;margin:14px 0 0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;counter-reset:j}
+.jr li{counter-increment:j;border-top:4px solid var(--ink)}
+.jr li:last-child{border-top-color:var(--y)}
+.jr a{display:block;padding:12px 14px 14px 0;color:inherit;text-decoration:none;min-height:44px}
+.jr a::before{content:counter(j,decimal-leading-zero);display:block;font-weight:800;font-size:13px;color:var(--mute)}
+.jr b{display:block;font-weight:800;text-transform:uppercase;font-size:clamp(17px,1.9vw,22px);line-height:1.1}
+.jr span{display:block;font-size:14px;color:var(--mute);margin-top:6px}
+.jr a:hover b{color:var(--c)}
+.jrm{font-weight:800;text-transform:uppercase;letter-spacing:.12em;font-size:13px;margin:18px 0 0;color:var(--mute)}
+@media (max-width:760px){.jr{grid-template-columns:minmax(0,1fr)}.jr a{display:grid;grid-template-columns:2.4em minmax(0,1fr);column-gap:8px}.jr a::before{grid-row:1/3}.jr span{margin-top:2px}}
 .lang{display:flex;justify-content:flex-end;gap:8px;padding:10px max(5vw,16px) 0}.lang a{display:flex;align-items:center;gap:6px;min-height:44px;padding:6px 8px;border:2px solid transparent;color:var(--ink);text-decoration:none;font-weight:800;font-size:13px;text-transform:uppercase}.lang a svg{width:30px;height:20px;display:block;box-shadow:0 0 0 1px var(--rule)}.lang a[aria-current=page]{border-color:var(--ink)}.lang a:hover{background:var(--panel)}.lang a:focus-visible{outline:3px solid var(--c);outline-offset:2px}@media (max-width:600px){.lang a span{display:none}}
 </style>
 </head>
@@ -160,9 +171,22 @@ summary span{font-weight:600;text-transform:none;color:var(--mute);font-size:14p
 <figcaption>Il Veicolo. Video, 37 secondi, generato con l’IA, guidato da Marco Iannelli, 2026.</figcaption>
 </figure>
 </div>
-<p class="hint">Gli anelli, dall’interno verso l’esterno: dialogo uomo · IA, tempi di pensiero e di lievitazione, l’interpersonale, memoria culturale, tutto torna. La piccola nuvola ciano è l’IA: gira sull’anello più interno e dialoga con il nucleo.</p>
+<p class="hint">L’umanesimo in cinque dimensioni, dall’interno verso l’esterno: l’essere umano con la sua dignità, Bottega alla pari come metodo, Pentimento come forza creativa, Guerilla Domus come comunità, la memoria culturale del Rinascimento e dell’umanesimo. La piccola nuvola ciano è l’IA: gira sull’orbita del metodo e dialoga con il nucleo. L’essere umano resta al centro.</p>
 </div>
 </header>
+<section class="band journey">
+<div class="wrap">
+<h2>Il viaggio della conoscenza</h2>
+<ol class="jr">
+<li><a href="kapitel1.html"><b>Understand</b><span>Capire come calcola la macchina. Capitoli da 1 a 3</span></a></li>
+<li><a href="kapitel4.html"><b>Question</b><span>Mettere in discussione ciò che propone. Capitoli 4 e 5</span></a></li>
+<li><a href="kapitel4.html#selbst"><b>Create</b><span>Scegliere, tirare i dadi, scartare in prima persona. Capitoli 4 e 6</span></a></li>
+<li><a href="kapitel7.html#pruefen"><b>Verify</b><span>Verificare, documentare, assumersi la responsabilità. Capitolo 7</span></a></li>
+<li><a href="kapitel7.html#dimensionen"><b>Remain human</b><span>Restare umani. Capitolo 7 ed epilogo</span></a></li>
+</ol>
+<p class="jrm">Machina · Humanitas · Responsabilitas</p>
+</div>
+</section>
 <section class="band" style="border-top:1px solid var(--rule)">
 <div class="wrap two">
 <div>
@@ -211,6 +235,7 @@ summary span{font-weight:600;text-transform:none;color:var(--mute);font-size:14p
 <cite>Marco Iannelli, Bottega alla pari, 2026</cite>
 <p>Il 26 novembre 2026 Antonio Cisternino, Università di Pisa, ha parlato nel webinar del Dicastero vaticano per la Comunicazione di <i>«Using AI as a human amplifier»</i>. Un amplificatore rende più forte ciò che c’è già. Non inventa una voce. Se il segnale è vuoto, amplifica il rumore.</p>
 <p>Qui le due immagini si incontrano: il veicolo ha bisogno di un pilota, l’amplificatore di una voce. In entrambi i casi la fonte è l’essere umano.</p>
+<p><b>Il controllo richiede comprensione.</b> Marco Iannelli ha annotato a mano questo impulso del webinar, nella sostanza e non parola per parola. È il motivo di tutta questa serie: chi vuole guidare una macchina in modo responsabile deve almeno capire come calcola. La velocità da sola non è progresso. Contano direzione, controllo e responsabilità.</p>
 </div>
 </div>
 </section>
@@ -242,8 +267,8 @@ summary span{font-weight:600;text-transform:none;color:var(--mute);font-size:14p
 <p>La Maria di Michelangelo piange il figlio. Qui l’essere umano siede nella sua posa e porta una macchina senza vita, ma non è in lutto. Sorride, perché riconosce: non sostituisce nessun essere umano, e non è mai vissuta.</p>
 <p>La spina è fuori, sul pavimento. L’essere umano sa quando spegnere la macchina e metterla da parte. Dietro di lui c’è l’Uomo vitruviano di Leonardo: la misura di tutte le cose, anche di questa.</p>
 <blockquote style="margin-top:20px">
-<p>«uno strumento prezioso che richiede prudenza»</p>
-<cite>Papa Leone XIV, enciclica «Magnifica Humanitas. Sulla custodia della persona umana nel tempo dell’intelligenza artificiale», 2026</cite>
+<p>«Un aiuto prezioso che richiede attenzione»</p>
+<cite>Papa Leone XIV, enciclica «Magnifica Humanitas. Sulla custodia della persona umana nel tempo dell’intelligenza artificiale», 2026, sottotitolo prima del n. 100</cite>
 </blockquote>
 </div>
 </div>
@@ -285,7 +310,8 @@ summary span{font-weight:600;text-transform:none;color:var(--mute);font-size:14p
 </section>
 <footer class="band">
 <div class="wrap src">
-<p>Fonti: Leone XIV, <a href="https://www.vatican.va/content/leo-xiv/de/encyclicals/documents/20260515-magnifica-humanitas.html">Magnifica Humanitas</a> (2026) · Dicastero per la Comunicazione, <a href="https://www.comunicazione.va/en/notizie/notizie-2026/using-ai-as-a-human-amplifier.html">Using AI as a human amplifier</a> (2026) · <a href="https://guerilladomus.art">Guerilla Domus</a> · HFT Stuttgart, <a href="https://www.hft-stuttgart.de/architektur-und-gestaltung/news/brennpunkt-architektur-2">BRENNPUNKT ARCHITEKTUR: Zukunft der KI in der Architektur?</a> (2023) · <a href="https://www.2n2l.de/bottega/">Bottega alla pari</a>. Citazioni da fonti tedesche tradotte per questa pagina.</p>
+<p>Fonti: Leone XIV, <a href="https://www.vatican.va/content/leo-xiv/it/encyclicals/documents/20260515-magnifica-humanitas.html">Magnifica Humanitas</a> (2026) · Dicastero per la Comunicazione, <a href="https://www.comunicazione.va/en/notizie/notizie-2026/using-ai-as-a-human-amplifier.html">Using AI as a human amplifier</a> (2026) · <a href="https://guerilladomus.art">Guerilla Domus</a> · HFT Stuttgart, <a href="https://www.hft-stuttgart.de/architektur-und-gestaltung/news/brennpunkt-architektur-2">BRENNPUNKT ARCHITEKTUR: Zukunft der KI in der Architektur?</a> (2023) · <a href="https://www.2n2l.de/bottega/">Bottega alla pari</a>. Citazioni da fonti tedesche tradotte per questa pagina.</p>
+<p>Un lavoro autonomo, personale e didattico. Nessuna collaborazione ufficiale con il Vaticano o con il Dicastero per la Comunicazione, e nessuna autorizzazione da parte loro. <a href="epilog.html#quellen">Fonti e ispirazioni</a>.</p>
 <p>Come pensa l’IA · Marco Iannelli · 2N2L · www.2n2l.de</p>
 </div>
 </footer>
@@ -293,7 +319,7 @@ summary span{font-weight:600;text-transform:none;color:var(--mute);font-size:14p
 <script>
 {
 document.querySelectorAll('.idx tbody tr').forEach(tr=>{['Capitolo','Macchina','Umano'].forEach((l,i)=>{if(tr.cells[i])tr.cells[i].dataset.l=l;});});
-const RINGS=[{r:2.6,n:'Dialogo uomo · IA'},{r:3.9,n:'Tempi di pensiero e lievitazione'},{r:5.2,n:'L’interpersonale'},{r:6.5,n:'Memoria culturale'},{r:7.8,n:'Tutto torna'}];
+const RINGS=[{r:2.6,n:'Bottega alla pari · metodo'},{r:4.3,n:'Pentimento · forza creativa'},{r:6.0,n:'Guerilla Domus · comunità'},{r:7.7,n:'Memoria culturale · Rinascimento e umanesimo'}];
 const init3D=()=>{
 const T=THREE,box=document.getElementById('netBox'),lbl=document.getElementById('lbl');
 const cv=document.createElement('canvas');box.insertBefore(cv,box.firstChild);

@@ -137,6 +137,17 @@ summary span{font-weight:600;text-transform:none;color:var(--mute);font-size:14p
 .idx a{color:inherit}
 @media (max-width:860px){.stage.pro{grid-template-columns:minmax(0,1fr)}.vid{max-width:380px}}
 @media (max-width:600px){.pieta,.wall{grid-template-columns:minmax(0,1fr)}}
+.journey{border-top:1px solid var(--rule)}
+.jr{list-style:none;padding:0;margin:14px 0 0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;counter-reset:j}
+.jr li{counter-increment:j;border-top:4px solid var(--ink)}
+.jr li:last-child{border-top-color:var(--y)}
+.jr a{display:block;padding:12px 14px 14px 0;color:inherit;text-decoration:none;min-height:44px}
+.jr a::before{content:counter(j,decimal-leading-zero);display:block;font-weight:800;font-size:13px;color:var(--mute)}
+.jr b{display:block;font-weight:800;text-transform:uppercase;font-size:clamp(17px,1.9vw,22px);line-height:1.1}
+.jr span{display:block;font-size:14px;color:var(--mute);margin-top:6px}
+.jr a:hover b{color:var(--c)}
+.jrm{font-weight:800;text-transform:uppercase;letter-spacing:.12em;font-size:13px;margin:18px 0 0;color:var(--mute)}
+@media (max-width:760px){.jr{grid-template-columns:minmax(0,1fr)}.jr a{display:grid;grid-template-columns:2.4em minmax(0,1fr);column-gap:8px}.jr a::before{grid-row:1/3}.jr span{margin-top:2px}}
 .lang{display:flex;justify-content:flex-end;gap:8px;padding:10px max(5vw,16px) 0}.lang a{display:flex;align-items:center;gap:6px;min-height:44px;padding:6px 8px;border:2px solid transparent;color:var(--ink);text-decoration:none;font-weight:800;font-size:13px;text-transform:uppercase}.lang a svg{width:30px;height:20px;display:block;box-shadow:0 0 0 1px var(--rule)}.lang a[aria-current=page]{border-color:var(--ink)}.lang a:hover{background:var(--panel)}.lang a:focus-visible{outline:3px solid var(--c);outline-offset:2px}@media (max-width:600px){.lang a span{display:none}}
 </style>
 </head>
@@ -160,9 +171,22 @@ summary span{font-weight:600;text-transform:none;color:var(--mute);font-size:14p
 <figcaption>Das Vehikel. Video, 37 Sekunden, mit KI erzeugt, von Marco Iannelli gelenkt, 2026.</figcaption>
 </figure>
 </div>
-<p class="hint">Die Ringe, von innen nach außen: Dialog Mensch · KI, Denk und Gehzeiten, das Zwischenmenschliche, kulturelles Gedächtnis, tutto torna. Die kleine cyanfarbene Wolke ist die KI: Sie kreist auf dem innersten Ring und tauscht sich mit dem Kern aus.</p>
+<p class="hint">Humanismus in fünf Dimensionen, von innen nach außen: der Mensch mit seiner Würde, Bottega alla pari als Methode, Pentimento als Schöpferkraft, Guerilla Domus als Gemeinschaft, das kulturelle Gedächtnis von Renaissance und Humanismus. Die kleine cyanfarbene Wolke ist die KI: Sie kreist auf der Bahn der Methode und tauscht sich mit dem Kern aus. Der Mensch bleibt in der Mitte.</p>
 </div>
 </header>
+<section class="band journey">
+<div class="wrap">
+<h2>Die Erkenntnisreise</h2>
+<ol class="jr">
+<li><a href="kapitel1.html"><b>Understand</b><span>Verstehen, wie die Maschine rechnet. Kapitel 1 bis 3</span></a></li>
+<li><a href="kapitel4.html"><b>Question</b><span>Hinterfragen, was sie vorschlägt. Kapitel 4 und 5</span></a></li>
+<li><a href="kapitel4.html#selbst"><b>Create</b><span>Selbst wählen, würfeln, verwerfen. Kapitel 4 und 6</span></a></li>
+<li><a href="kapitel7.html#pruefen"><b>Verify</b><span>Prüfen, belegen, Verantwortung übernehmen. Kapitel 7</span></a></li>
+<li><a href="kapitel7.html#dimensionen"><b>Remain human</b><span>Mensch bleiben. Kapitel 7 und Epilog</span></a></li>
+</ol>
+<p class="jrm">Machina · Humanitas · Responsabilitas</p>
+</div>
+</section>
 <section class="band" style="border-top:1px solid var(--rule)">
 <div class="wrap two">
 <div>
@@ -211,6 +235,7 @@ summary span{font-weight:600;text-transform:none;color:var(--mute);font-size:14p
 <cite>Marco Iannelli, Bottega alla pari, 2026</cite>
 <p>Am 26. November 2026 sprach Antonio Cisternino, Universität Pisa, im Webinar des vatikanischen Dikasteriums für Kommunikation über <i>„Using AI as a human amplifier“</i>. Ein Verstärker macht lauter, was schon da ist. Er erfindet keine Stimme. Ist das Signal leer, verstärkt er Rauschen.</p>
 <p>Darin treffen sich beide Bilder: Das Vehikel braucht einen Fahrer, der Verstärker eine Stimme. In beiden Fällen ist der Mensch die Quelle.</p>
+<p><b>Kontrolle setzt Verständnis voraus.</b> Diesen Impuls aus dem Webinar hat Marco Iannelli von Hand mitgeschrieben, sinngemäß und nicht wörtlich. Er ist der Grund für diese ganze Reihe: Wer eine Maschine verantwortlich steuern will, muss wenigstens verstehen, wie sie rechnet. Tempo allein ist kein Fortschritt. Es zählen Richtung, Kontrolle und Verantwortung.</p>
 </div>
 </div>
 </section>
@@ -243,7 +268,7 @@ summary span{font-weight:600;text-transform:none;color:var(--mute);font-size:14p
 <p>Der Stecker liegt draußen auf dem Boden. Der Mensch weiß, wann er die Maschine ausschaltet und zur Seite legt. Hinter ihm steht Leonardos vitruvianischer Mensch: das Maß aller Dinge, auch dieser.</p>
 <blockquote style="margin-top:20px">
 <p>„ein wertvolles Hilfsmittel, das Vorsicht erfordert“</p>
-<cite>Papst Leo XIV., Enzyklika „Magnifica Humanitas. Über die Bewahrung des Menschen im Zeitalter der Künstlichen Intelligenz“, 2026</cite>
+<cite>Papst Leo XIV., Enzyklika „Magnifica Humanitas. Über die Bewahrung des Menschen im Zeitalter der Künstlichen Intelligenz“, 2026, Zwischenüberschrift vor Nr. 100</cite>
 </blockquote>
 </div>
 </div>
@@ -286,6 +311,7 @@ summary span{font-weight:600;text-transform:none;color:var(--mute);font-size:14p
 <footer class="band">
 <div class="wrap src">
 <p>Quellen: Leo XIV., <a href="https://www.vatican.va/content/leo-xiv/de/encyclicals/documents/20260515-magnifica-humanitas.html">Magnifica Humanitas</a> (2026) · Dikasterium für Kommunikation, <a href="https://www.comunicazione.va/en/notizie/notizie-2026/using-ai-as-a-human-amplifier.html">Using AI as a human amplifier</a> (2026) · <a href="https://guerilladomus.art">Guerilla Domus</a> · HFT Stuttgart, <a href="https://www.hft-stuttgart.de/architektur-und-gestaltung/news/brennpunkt-architektur-2">BRENNPUNKT ARCHITEKTUR: Zukunft der KI in der Architektur?</a> (2023) · <a href="https://www.2n2l.de/bottega/">Bottega alla pari</a>.</p>
+<p>Eine eigenständige, persönliche und didaktische Arbeit. Keine offizielle Kooperation mit dem Vatikan oder dem Dikasterium für Kommunikation und keine Autorisierung durch sie. <a href="epilog.html#quellen">Quellen und Inspirationen</a>.</p>
 <p>Wie KI denkt · Marco Iannelli · 2N2L · www.2n2l.de</p>
 </div>
 </footer>
@@ -293,7 +319,7 @@ summary span{font-weight:600;text-transform:none;color:var(--mute);font-size:14p
 <script>
 {
 document.querySelectorAll('.idx tbody tr').forEach(tr=>{['Kapitel','Maschine','Mensch'].forEach((l,i)=>{if(tr.cells[i])tr.cells[i].dataset.l=l;});});
-const RINGS=[{r:2.6,n:'Dialog Mensch · KI'},{r:3.9,n:'Denk und Gehzeiten'},{r:5.2,n:'Das Zwischenmenschliche'},{r:6.5,n:'Kulturelles Gedächtnis'},{r:7.8,n:'Tutto torna'}];
+const RINGS=[{r:2.6,n:'Bottega alla pari · Methodik'},{r:4.3,n:'Pentimento · Schöpferkraft'},{r:6.0,n:'Guerilla Domus · Gemeinschaft'},{r:7.7,n:'Kulturelles Gedächtnis · Renaissance und Humanismus'}];
 const init3D=()=>{
 const T=THREE,box=document.getElementById('netBox'),lbl=document.getElementById('lbl');
 const cv=document.createElement('canvas');box.insertBefore(cv,box.firstChild);

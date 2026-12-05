@@ -137,6 +137,17 @@ summary span{font-weight:600;text-transform:none;color:var(--mute);font-size:14p
 .idx a{color:inherit}
 @media (max-width:860px){.stage.pro{grid-template-columns:minmax(0,1fr)}.vid{max-width:380px}}
 @media (max-width:600px){.pieta,.wall{grid-template-columns:minmax(0,1fr)}}
+.journey{border-top:1px solid var(--rule)}
+.jr{list-style:none;padding:0;margin:14px 0 0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;counter-reset:j}
+.jr li{counter-increment:j;border-top:4px solid var(--ink)}
+.jr li:last-child{border-top-color:var(--y)}
+.jr a{display:block;padding:12px 14px 14px 0;color:inherit;text-decoration:none;min-height:44px}
+.jr a::before{content:counter(j,decimal-leading-zero);display:block;font-weight:800;font-size:13px;color:var(--mute)}
+.jr b{display:block;font-weight:800;text-transform:uppercase;font-size:clamp(17px,1.9vw,22px);line-height:1.1}
+.jr span{display:block;font-size:14px;color:var(--mute);margin-top:6px}
+.jr a:hover b{color:var(--c)}
+.jrm{font-weight:800;text-transform:uppercase;letter-spacing:.12em;font-size:13px;margin:18px 0 0;color:var(--mute)}
+@media (max-width:760px){.jr{grid-template-columns:minmax(0,1fr)}.jr a{display:grid;grid-template-columns:2.4em minmax(0,1fr);column-gap:8px}.jr a::before{grid-row:1/3}.jr span{margin-top:2px}}
 .lang{display:flex;justify-content:flex-end;gap:8px;padding:10px max(5vw,16px) 0}.lang a{display:flex;align-items:center;gap:6px;min-height:44px;padding:6px 8px;border:2px solid transparent;color:var(--ink);text-decoration:none;font-weight:800;font-size:13px;text-transform:uppercase}.lang a svg{width:30px;height:20px;display:block;box-shadow:0 0 0 1px var(--rule)}.lang a[aria-current=page]{border-color:var(--ink)}.lang a:hover{background:var(--panel)}.lang a:focus-visible{outline:3px solid var(--c);outline-offset:2px}@media (max-width:600px){.lang a span{display:none}}
 html[lang=en] blockquote .de{display:none}
 </style>
@@ -161,9 +172,22 @@ html[lang=en] blockquote .de{display:none}
 <figcaption>The Vehicle. Video, 37 seconds, made with AI, steered by Marco Iannelli, 2026.</figcaption>
 </figure>
 </div>
-<p class="hint">The rings, from inside out: dialogue human · AI, times for thinking and rising, the interpersonal, cultural memory, tutto torna. The small cyan cloud is the AI: it circles on the innermost ring and exchanges with the core.</p>
+<p class="hint">Humanism in five dimensions, from inside out: the human with his dignity, Bottega alla pari as method, Pentimento as creative power, Guerilla Domus as community, the cultural memory of the Renaissance and humanism. The small cyan cloud is the AI: it circles on the orbit of method and exchanges with the core. The human remains at the centre.</p>
 </div>
 </header>
+<section class="band journey">
+<div class="wrap">
+<h2>The journey of insight</h2>
+<ol class="jr">
+<li><a href="kapitel1.html"><b>Understand</b><span>Understanding how the machine computes. Chapters 1 to 3</span></a></li>
+<li><a href="kapitel4.html"><b>Question</b><span>Questioning what it proposes. Chapters 4 and 5</span></a></li>
+<li><a href="kapitel4.html#selbst"><b>Create</b><span>Choosing, rolling the dice, discarding yourself. Chapters 4 and 6</span></a></li>
+<li><a href="kapitel7.html#pruefen"><b>Verify</b><span>Checking, citing evidence, taking responsibility. Chapter 7</span></a></li>
+<li><a href="kapitel7.html#dimensionen"><b>Remain human</b><span>Remaining human. Chapter 7 and epilogue</span></a></li>
+</ol>
+<p class="jrm">Machina · Humanitas · Responsabilitas</p>
+</div>
+</section>
 <section class="band" style="border-top:1px solid var(--rule)">
 <div class="wrap two">
 <div>
@@ -212,6 +236,7 @@ html[lang=en] blockquote .de{display:none}
 <cite>Marco Iannelli, Bottega alla pari, 2026</cite>
 <p>On 26 November 2026 Antonio Cisternino, University of Pisa, spoke in the webinar of the Vatican Dicastery for Communication about <i>“Using AI as a human amplifier”</i>. An amplifier makes louder what is already there. It does not invent a voice. If the signal is empty, it amplifies noise.</p>
 <p>This is where both images meet: the vehicle needs a driver, the amplifier a voice. In both cases the human is the source.</p>
+<p><b>Control requires understanding.</b> Marco Iannelli wrote down this impulse from the webinar by hand, in substance and not word for word. It is the reason for this entire series: whoever wants to steer a machine responsibly must at least understand how it computes. Speed alone is not progress. What counts is direction, control and responsibility.</p>
 </div>
 </div>
 </section>
@@ -243,8 +268,8 @@ html[lang=en] blockquote .de{display:none}
 <p>Michelangelo’s Mary mourns her son. Here the human sits in her pose and carries a lifeless machine, yet does not mourn. He smiles, because he recognises: it replaces no human being, and it has never lived.</p>
 <p>The plug lies outside on the floor. The human knows when to switch the machine off and set it aside. Behind him stands Leonardo’s Vitruvian Man: the measure of all things, this one included.</p>
 <blockquote style="margin-top:20px">
-<p>“a valuable tool that requires caution”</p>
-<cite>Pope Leo XIV, encyclical “Magnifica Humanitas. On safeguarding the human person in the age of artificial intelligence”, 2026</cite>
+<p>“A valuable tool that requires vigilance”</p>
+<cite>Pope Leo XIV, encyclical “Magnifica Humanitas. On Safeguarding the Human Person in the Time of Artificial Intelligence”, 2026, subheading before no. 100</cite>
 </blockquote>
 </div>
 </div>
@@ -286,7 +311,8 @@ html[lang=en] blockquote .de{display:none}
 </section>
 <footer class="band">
 <div class="wrap src">
-<p>Sources: Leo XIV, <a href="https://www.vatican.va/content/leo-xiv/de/encyclicals/documents/20260515-magnifica-humanitas.html">Magnifica Humanitas</a> (2026) · Dicastery for Communication, <a href="https://www.comunicazione.va/en/notizie/notizie-2026/using-ai-as-a-human-amplifier.html">Using AI as a human amplifier</a> (2026) · <a href="https://guerilladomus.art">Guerilla Domus</a> · HFT Stuttgart, <a href="https://www.hft-stuttgart.de/architektur-und-gestaltung/news/brennpunkt-architektur-2">BRENNPUNKT ARCHITEKTUR: Zukunft der KI in der Architektur?</a> (2023) · <a href="https://www.2n2l.de/bottega/">Bottega alla pari</a>. Quotations from German sources translated for this page.</p>
+<p>Sources: Leo XIV, <a href="https://www.vatican.va/content/leo-xiv/en/encyclicals/documents/20260515-magnifica-humanitas.html">Magnifica Humanitas</a> (2026) · Dicastery for Communication, <a href="https://www.comunicazione.va/en/notizie/notizie-2026/using-ai-as-a-human-amplifier.html">Using AI as a human amplifier</a> (2026) · <a href="https://guerilladomus.art">Guerilla Domus</a> · HFT Stuttgart, <a href="https://www.hft-stuttgart.de/architektur-und-gestaltung/news/brennpunkt-architektur-2">BRENNPUNKT ARCHITEKTUR: Zukunft der KI in der Architektur?</a> (2023) · <a href="https://www.2n2l.de/bottega/">Bottega alla pari</a>. Quotations from German sources translated for this page.</p>
+<p>An independent, personal and educational work. No official cooperation with the Vatican or the Dicastery for Communication, and no authorisation by them. <a href="epilog.html#quellen">Sources and inspirations</a>.</p>
 <p>How AI thinks · Marco Iannelli · 2N2L · www.2n2l.de</p>
 </div>
 </footer>
@@ -294,7 +320,7 @@ html[lang=en] blockquote .de{display:none}
 <script>
 {
 document.querySelectorAll('.idx tbody tr').forEach(tr=>{['Chapter','Machine','Human'].forEach((l,i)=>{if(tr.cells[i])tr.cells[i].dataset.l=l;});});
-const RINGS=[{r:2.6,n:'Dialogue human · AI'},{r:3.9,n:'Time to think and rise'},{r:5.2,n:'The interpersonal'},{r:6.5,n:'Cultural memory'},{r:7.8,n:'Tutto torna'}];
+const RINGS=[{r:2.6,n:'Bottega alla pari · method'},{r:4.3,n:'Pentimento · creative power'},{r:6.0,n:'Guerilla Domus · community'},{r:7.7,n:'Cultural memory · Renaissance and humanism'}];
 const init3D=()=>{
 const T=THREE,box=document.getElementById('netBox'),lbl=document.getElementById('lbl');
 const cv=document.createElement('canvas');box.insertBefore(cv,box.firstChild);

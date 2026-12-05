@@ -171,6 +171,19 @@ button:disabled{cursor:default}
 .pb.rest span{color:var(--mute)}
 @media (max-width:860px){.t3g{grid-template-columns:minmax(0,1fr)}}
 .t3 .pb{grid-template-columns:minmax(0,8.5em) minmax(0,1fr) 4.6em}
+.d3{margin-top:28px;padding-top:22px;border-top:2px solid var(--ink)}
+.d3h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px}
+.d3h h3{margin:0;font-size:15px;font-weight:800;text-transform:uppercase}
+.d3c{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:16px}
+.dcard{background:var(--panel);padding:14px 16px;border-top:4px solid var(--c);transition:opacity .3s}
+.dcard .dtx{font-size:18px;line-height:1.35;margin:0 0 10px;min-height:3.2em}
+.dcard .dtx span{color:var(--mute)}
+.dcard .dtx b{font-weight:800}
+.dcard.off{opacity:.38;border-top-color:var(--rule)}
+.dcard.off .dtx b{text-decoration:line-through}
+.dcard.won{border-top-color:var(--y)}
+.d3s{font-weight:800;margin:12px 0 0}
+@media (max-width:860px){.d3c{grid-template-columns:minmax(0,1fr)}}
 .lang{display:flex;justify-content:flex-end;gap:8px;padding:10px max(5vw,16px) 0}.lang a{display:flex;align-items:center;gap:6px;min-height:44px;padding:6px 8px;border:2px solid transparent;color:var(--ink);text-decoration:none;font-weight:800;font-size:13px;text-transform:uppercase}.lang a svg{width:30px;height:20px;display:block;box-shadow:0 0 0 1px var(--rule)}.lang a[aria-current=page]{border-color:var(--ink)}.lang a:hover{background:var(--panel)}.lang a:focus-visible{outline:3px solid var(--c);outline-offset:2px}@media (max-width:600px){.lang a span{display:none}}
 </style>
 </head>
@@ -289,6 +302,12 @@ button:disabled{cursor:default}
 </div>
 <div class="pn"><div class="pbars" id="t3bars"></div><p class="hint">Toca numa palavra para a acrescentar. O resto da probabilidade distribui-se por muitas palavras raras.</p></div>
 </div>
+</div>
+<div class="d3" id="d3">
+<div class="d3h"><div><h3>Roll the dice · a mesma entrada, três lançamentos</h3><p class="hint" style="margin:4px 0 0">A mesma entrada, resultados diferentes: de cada vez a máquina tira de novo da mesma distribuição.</p></div><button id="d3go">Lançar três vezes</button></div>
+<div class="d3c" id="d3c"></div>
+<p aria-live="polite" class="d3s" id="d3s"></p>
+<p class="hint">Uma simulação simplificada com o pequeno modelo acima, a temperatura também se aplica aqui. Os modelos de imagem fazem o mesmo: o mesmo prompt, três imagens diferentes. Como é rejeitar numa imagem mostra-o <a href="https://guerilla-pentimento.netlify.app">Pentimento</a>: ao lado da linha do tempo estão as versões rejeitadas. A máquina oferece variantes. O ser humano decide que direção seguir.</p>
 </div>
 <p class="hint">Um modelo de trigramas como em Shannon 1948: vê apenas as duas últimas palavras e conta o que veio a seguir nas frases de treino. Um grande modelo de linguagem vê o texto inteiro, distribui atenção (capítulo 5) e tem milhares de milhões de pesos em vez de uma tabela de contagens. Aprendido a partir de frases da coleção livre Tatoeba. Que depois de «Olá» apareçam nomes como «Tom» deve-se aos dados: lá, um número impressionante de pessoas chama-se Tom. A máquina reproduz o que viu. O português do Tatoeba é sobretudo brasileiro.</p>
 </div>
@@ -663,6 +682,25 @@ bA.addEventListener('click',()=>{if(autoT){stopAuto();return;}let n=0;bA.textCon
 $('t3r').addEventListener('click',()=>{stopAuto();inp.value=START[ml];upd();});
 inp.addEventListener('input',()=>{stopAuto();upd();});
 const showT=()=>{tO.textContent=fmt(+tR.value,2);};tR.addEventListener('input',showT);showT();
+
+const IX={de:{a:'Weiterverfolgen',r:'Verwerfen',st:(a,d)=>`Weiterverfolgt: ${a} · Verworfen: ${d}`,in:'Eingabe',none:'Dazu fällt dem Modell nichts ein.'},
+en:{a:'Pursue',r:'Discard',st:(a,d)=>`Pursued: ${a} · Discarded: ${d}`,in:'Input',none:'The model has nothing to add here.'},
+it:{a:'Prosegui',r:'Scarta',st:(a,d)=>`Proseguite: ${a} · Scartate: ${d}`,in:'Input',none:'Al modello non viene in mente nulla.'},
+pt:{a:'Seguir',r:'Rejeitar',st:(a,d)=>`Seguidas: ${a} · Rejeitadas: ${d}`,in:'Entrada',none:'O modelo não tem nada a acrescentar.'}};
+const LX=IX[PL]||IX.de;let nA=0,nD=0;
+const d3c=$('d3c'),d3s=$('d3s');
+const nextId=ids=>{const n=ids.length;let e=null;if(n>=2&&ids[n-2]!==2&&ids[n-1]!==2)e=M.t[ids[n-2]+','+ids[n-1]];if(!e&&ids[n-1]!==2)e=M.b[String(ids[n-1])];if(!e)return -1;
+ const T=+tR.value,c=[];for(let i=1;i<e.length;i+=2)c.push([e[i],Math.pow(e[i+1]/e[0],1/T)]);const S=c.reduce((a,b)=>a+b[1],0);let r=Math.random()*S;for(const [id,w] of c){r-=w;if(r<=0)return id;}return c[c.length-1][0];};
+const gen=txt=>{const t=toks(txt),ids=[0].concat(t.map(w=>M.idx.get(w.toLowerCase())??2));let out='',prev=t[t.length-1]||'';
+ for(let k=0;k<14;k++){const id=nextId(ids);if(id<0||id===1)break;ids.push(id);let w=M.v[id];if(/^[.!?]$/.test(prev)||(!prev&&!out))w=w.charAt(0).toUpperCase()+w.slice(1);out+=(PUN.test(w)?'':' ')+w;prev=w;if(/^[.!?]$/.test(w))break;}return out;};
+const esc=x=>x.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const roll=()=>{if(!M)return;const base=inp.value.replace(/\s+$/,'');d3c.innerHTML='';
+ for(let k=0;k<3;k++){const c=gen(base);const d=document.createElement('div');d.className='dcard';d.innerHTML=`<p class="dtx"><span>${esc(base)}</span><b>${c?esc(c):' …'}</b></p>${c?'':`<p class="hint">${LX.none}</p>`}<div class="seg"><button class="dA">${LX.a}</button><button class="dR">${LX.r}</button></div>`;
+  d.querySelector('.dA').addEventListener('click',()=>{if(d.classList.contains('off'))return;nA++;stopAuto();inp.value=base+c;upd();d3c.querySelectorAll('.dcard').forEach(x=>{if(x!==d)x.classList.add('off');});d.classList.add('won');stat();});
+  d.querySelector('.dR').addEventListener('click',()=>{if(d.classList.contains('off')||d.classList.contains('won'))return;nD++;d.classList.add('off');stat();});
+  d3c.appendChild(d);}stat();};
+const stat=()=>{d3s.textContent=LX.st(nA,nD);};
+$('d3go').addEventListener('click',roll);
 const io=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)){io.disconnect();load(ml);}},{rootMargin:'400px'});io.observe($('selbst'));
 }
 </script>

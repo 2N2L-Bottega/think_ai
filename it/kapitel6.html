@@ -128,6 +128,15 @@ summary span{font-weight:600;text-transform:none;color:var(--mute);font-size:14p
 .th li{font-size:18px;font-weight:600;line-height:1.35;padding:10px 0;border-top:1px solid #000}
 .th li:first-child{border-top:0;padding-top:0}
 @media (max-width:600px){.vid{grid-template-columns:minmax(0,1fr)}.vid video{max-width:260px}}
+.daten{border-top:1px solid var(--rule)}
+.mix{display:flex;gap:3px;margin-top:20px;min-height:84px}
+.mix button{min-width:0;padding:6px 4px;border:0;background:var(--panel);color:var(--ink);display:flex;align-items:flex-end;justify-content:flex-start;font-size:13px;overflow:hidden;border-top:6px solid var(--mute)}
+.mix button span{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap}
+.mix button:first-child span{writing-mode:horizontal-tb;transform:none}
+.mix button:nth-child(2) span{writing-mode:horizontal-tb;transform:none}
+.mix button.bk{border-top-color:var(--y)}
+.mix button[aria-pressed=true]{background:var(--c);color:#000;border-top-color:#000}
+.mixd{margin-top:10px;font-size:17px;min-height:3em}
 .lang{display:flex;justify-content:flex-end;gap:8px;padding:10px max(5vw,16px) 0}.lang a{display:flex;align-items:center;gap:6px;min-height:44px;padding:6px 8px;border:2px solid transparent;color:var(--ink);text-decoration:none;font-weight:800;font-size:13px;text-transform:uppercase}.lang a svg{width:30px;height:20px;display:block;box-shadow:0 0 0 1px var(--rule)}.lang a[aria-current=page]{border-color:var(--ink)}.lang a:hover{background:var(--panel)}.lang a:focus-visible{outline:3px solid var(--c);outline-offset:2px}@media (max-width:600px){.lang a span{display:none}}
 </style>
 </head>
@@ -216,7 +225,22 @@ summary span{font-weight:600;text-transform:none;color:var(--mute);font-size:14p
 <p>Le leggi di scala sono la formula più sobria di questa serie e insieme la più gravida di conseguenze. Promettono: chi investe più potenza di calcolo ottiene in modo affidabile un modello migliore. Da qui è nata la corsa a cui stiamo assistendo, con data center grandi come quartieri.</p>
 <p>Per l’essere umano significa: il veicolo diventa ogni anno più veloce. Nuovi record sono possibili, progetti in minuti, varianti in secondi. Ma a 400 chilometri all’ora la strada non perdona nulla. Un attimo senza mani sul volante, e decide la curva successiva.</p>
 <p>Puoi provarlo sopra. A bassa velocità il veicolo lasciato a sé resta a lungo sulla strada. Alla massima velocità vola fuori alla prima curva. E chi lascia troppo a lungo ha poi meno forza per guidare. È l’atrofia muscolare del pensiero: non è la macchina a indebolirsi, siamo noi.</p>
+<p><b>Il controllo richiede comprensione.</b> Così Marco Iannelli lo ha annotato dal webinar di Antonio Cisternino, nella sostanza. Applicato al veicolo: la velocità da sola non è progresso. Contano direzione, controllo e responsabilità. Chi vuole guidare deve sapere come reagisce il veicolo. Per questo esiste questa serie.</p>
 </div>
+</div>
+</section>
+<section class="band daten" id="daten">
+<div class="wrap">
+<p class="series">Memoria culturale</p>
+<h2>Di che cosa è fatto il D</h2>
+<p class="lede" style="margin:0 0 4px">Un modello linguistico è fatto di ciò che gli esseri umani hanno scritto. Come esempio, la composizione pubblicata dei dati di addestramento di LLaMA, Meta, 2023. <b>Tocca una sezione.</b></p>
+<div aria-label="Quote dei dati di addestramento di LLaMA 2023" class="mix" id="mix" role="group"></div>
+<div aria-live="polite" class="mixd" id="mixd"></div>
+<div class="two" style="margin-top:22px">
+<p>Contiene la nostra memoria culturale: sapere, scienza, letteratura, litigi in rete. E con essa i nostri pregiudizi, le contraddizioni e gli errori. Un modello che impara da questi testi non è quindi automaticamente neutrale. Il piccolo modello del capitolo 4 lo mostra in piccolo: dopo «Ciao» arriva «Tom», perché lo vogliono i dati.</p>
+<p>Importante: il 4,5 per cento di libri vale solo per questo set di dati del 2023. Altri modelli mescolano diversamente, e molti fornitori oggi non rendono più pubblica la loro composizione. Nel diagramma umanistico del <a href="kapitel7.html#dimensionen">capitolo 7</a> la memoria culturale è l’anello più esterno.</p>
+</div>
+<p class="hint">Fonte: H. Touvron e colleghi, LLaMA: Open and Efficient Foundation Language Models, 2023, tabella 1: quota nell’addestramento e dimensione su disco.</p>
 </div>
 </section>
 <section class="band">
@@ -399,6 +423,25 @@ requestAnimationFrame(loop);box.classList.add('ok');return {set,reset,hands:hand
 try{if(window.THREE)G=init3D();}catch(err){G=null;}
 upd();status();showK();
 if(!G){setInterval(()=>{S.k=S.hands?Math.min(1,S.k+.0025):Math.max(.15,S.k-.009);showK();},100);}
+}
+</script>
+<script>
+{
+const PL=(document.documentElement.lang||'de').slice(0,2);
+const D=[['CommonCrawl',67.0,'3,3 TB','3.3 TB',{de:'Ein riesiges Archiv von Webseiten, gefiltert.',en:'A huge archive of web pages, filtered.',it:'Un enorme archivio di pagine web, filtrato.',pt:'Um enorme arquivo de páginas web, filtrado.'}],
+['C4',15.0,'783 GB','783 GB',{de:'Noch einmal Web, anders bereinigt.',en:'Web again, cleaned differently.',it:'Ancora web, ripulito in modo diverso.',pt:'De novo a web, limpa de outra forma.'}],
+['GitHub',4.5,'328 GB','328 GB',{de:'Programmcode.',en:'Program code.',it:'Codice di programmazione.',pt:'Código de programação.'}],
+['Wikipedia',4.5,'83 GB','83 GB',{de:'Die freie Enzyklopädie.',en:'The free encyclopedia.',it:'L’enciclopedia libera.',pt:'A enciclopédia livre.'}],
+['Books',4.5,'85 GB','85 GB',{de:'Bücher, darunter gemeinfreie Werke aus dem Projekt Gutenberg.',en:'Books, including public domain works from Project Gutenberg.',it:'Libri, tra cui opere di pubblico dominio del Progetto Gutenberg.',pt:'Livros, incluindo obras de domínio público do Projeto Gutenberg.'}],
+['ArXiv',2.5,'92 GB','92 GB',{de:'Wissenschaftliche Aufsätze.',en:'Scientific papers.',it:'Articoli scientifici.',pt:'Artigos científicos.'}],
+['StackExchange',2.0,'78 GB','78 GB',{de:'Fragen und Antworten von Fachleuten.',en:'Questions and answers by experts.',it:'Domande e risposte di esperti.',pt:'Perguntas e respostas de especialistas.'}]];
+const NM={de:{Books:'Bücher'},it:{Books:'Libri'},pt:{Books:'Livros'},en:{}};
+const LB={de:(p,g)=>`${p} % der Trainingsdaten · ${g} auf der Festplatte`,en:(p,g)=>`${p} % of the training data · ${g} on disk`,it:(p,g)=>`${p} % dei dati di addestramento · ${g} su disco`,pt:(p,g)=>`${p} % dos dados de treino · ${g} em disco`};
+const mix=document.getElementById('mix'),md=document.getElementById('mixd');
+const nm=k=>(NM[PL]||{})[k]||k,pc=v=>PL==='en'?v.toFixed(1):v.toFixed(1).replace('.',',');
+mix.innerHTML=D.map((d,i)=>`<button style="flex:${d[1]} 1 0" data-i="${i}" aria-pressed="false" class="${i===4?'bk':''}"><span>${nm(d[0])}</span></button>`).join('');
+const show=i=>{const d=D[i];mix.querySelectorAll('button').forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)));md.innerHTML=`<b>${nm(d[0])}</b> · ${LB[PL]?LB[PL](pc(d[1]),PL==='en'?d[3]:d[2]):''}<br>${d[4][PL]||d[4].de}`;};
+mix.addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(+b.dataset.i);});show(4);
 }
 </script>
 </body>
